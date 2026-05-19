@@ -939,7 +939,7 @@ function buildChannelRowHtml(channel, count){
           <button type="button" class="channel-name-btn" onclick="renameChannelLabel('${esc(channel)}')">[${escHtml(label)}]</button>
           <span class="channel-sub">${count} 則訊息・${isMain || !grouped ? '維持原樣不標記' : '套用群組標籤'}</span>
         </div>
-        ${isMain ? '' : `<textarea class="channel-desc" placeholder="頻道說明（hover 時顯示）" oninput="applyChannelDescription('${esc(channel)}',this.value)">${escHtml(desc)}</textarea>`}
+        ${isMain ? '' : `<textarea class="channel-desc" placeholder="頻道說明（將滑鼠移到訊息上方時顯示）" oninput="applyChannelDescription('${esc(channel)}',this.value)">${escHtml(desc)}</textarea>`}
       </div>
     </div>
     ${isMain ? '' : `<label class="channel-toggle">

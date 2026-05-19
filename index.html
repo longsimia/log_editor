@@ -2419,6 +2419,10 @@ function buildReadOnlyEditorMeta(title){
     title,
     chars,
     msgsHtml: serializeEditorFlowHtml(),
+    tocItems: tocItems.map(item=>({
+      label: item.label || '',
+      idx: item.msgEl?.dataset?.idx || ''
+    })),
     charData: charMeta,
     txtColorMap: Object.fromEntries(Object.entries(txtColorMap).filter(([name])=>visibleNames.has(name))),
     channelColorMap: nextChannelColorMap,
@@ -3206,18 +3210,33 @@ function parseEditorFormat(doc,msgs,filename){
   const msgsHtml=[...msgs].map(m=>{const c=m.cloneNode(true);c.querySelector('.msg-actions')?.remove();c.querySelector('.av-btn')?.remove();return c.outerHTML;}).join('\n');
   return{title,chars,msgsHtml,msgCount:msgs.length};
 }
+function stripLeadingInlineChannelMarker(html, fallbackChannel=''){
+  const src = String(html||'');
+  const m = src.match(/^((?:\s|&nbsp;|&#12288;|　|<br\s*\/?>)*)((?:\[[^\]]+\]|［[^］]+］))((?:\s|&nbsp;|&#12288;|　)*)[:：]((?:\s|&nbsp;|&#12288;|　)*)/i);
+  if(!m) return {html:src, channel:normalizeChannelLabel(fallbackChannel||'')};
+  const rawLabel = m[2].replace(/^[\[［]\s*|\s*[\]］]$/g,'');
+  const channel = normalizeChannelLabel(rawLabel || fallbackChannel || '');
+  return {
+    html: src.slice(m[0].length),
+    channel
+  };
+}
 function parseCcfoliaFormat(doc,pMsgs,filename){
   const title=doc.querySelector('title')?.textContent?.trim()||filename.replace(/\.html?$/i,'');
   const chars=[],seen={},parsedMsgs=[];let idx=0;
   pMsgs.forEach(p=>{
     const spans=p.querySelectorAll('span');if(spans.length<3)return;
-    const channel = normalizeChannelLabel(spans[0]?.textContent||'');
+    const baseChannel = normalizeChannelLabel(spans[0]?.textContent||'');
+    let channel = baseChannel;
     if(channel.toLowerCase() === 'other') return;
     const colorMatch=(p.getAttribute('style')||'').match(/color:\s*(#[0-9a-fA-F]{3,6})/);
     const color=colorMatch?colorMatch[1]:'#888888';
     const name=(spans[1]?.textContent||'').trim().replace(/:?\s*$/,'');
     const textSpan=spans[2];if(!textSpan)return;
-    const textHtml=textSpan.innerHTML;
+    const cleaned = stripLeadingInlineChannelMarker(textSpan.innerHTML, baseChannel);
+    channel = cleaned.channel || baseChannel;
+    if(channel.toLowerCase() === 'other') return;
+    const textHtml=cleaned.html;
     const pHtml=convertBrToParagraphs(textHtml);if(!pHtml)return;
     if(name&&!seen[name]){seen[name]=1;chars.push({name,color});}
     const lum=h=>{const x=(h+'000000').replace(/^#/,'').slice(0,6);return 0.299*parseInt(x.slice(0,2),16)+0.587*parseInt(x.slice(2,4),16)+0.114*parseInt(x.slice(4,6),16);};
@@ -3284,6 +3303,7 @@ function convertBrToParagraphs(html){
 function escAttr(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function resetImportedEditorState(){
   CHARS.length = 0;
+  tocItems.length = 0;
   Object.keys(charData).forEach(k=>delete charData[k]);
   Object.keys(txtColorMap).forEach(k=>delete txtColorMap[k]);
   Object.keys(channelColorMap).forEach(k=>delete channelColorMap[k]);
@@ -3311,6 +3331,15 @@ function applyImportedEditorMeta(meta){
   Object.assign(channelLabelMap, meta.channelLabelMap && typeof meta.channelLabelMap === 'object' ? meta.channelLabelMap : {});
   Object.assign(channelDescMap, meta.channelDescMap && typeof meta.channelDescMap === 'object' ? meta.channelDescMap : {});
   if(Array.isArray(meta.channelOrder)) channelOrder = meta.channelOrder.map(normalizeChannelLabel);
+  if(Array.isArray(meta.tocItems)){
+    tocItems.length = 0;
+    meta.tocItems.forEach(item=>{
+      tocItems.push({
+        label: item?.label || '段落',
+        idx: item?.idx ? String(item.idx) : ''
+      });
+    });
+  }
 }
 function enterEditor(data){
   document.getElementById('page-upload').style.display='none';
@@ -3337,6 +3366,13 @@ function enterEditor(data){
   wrap.querySelectorAll('.msg-cg').forEach(attachCGHandlers);
   resizeAvatars();
   reindexMsgs();
+  if(tocItems.length){
+    tocItems = tocItems.map(item=>{
+      const msgEl = item.idx ? document.querySelector(`.msg[data-idx="${CSS.escape(String(item.idx))}"], .msg-divider[data-idx="${CSS.escape(String(item.idx))}"], .msg-cg[data-idx="${CSS.escape(String(item.idx))}"]`) : null;
+      return {label:item.label || '段落', msgEl:msgEl || null};
+    }).filter(item=>item.msgEl || (item.label||'').trim());
+  }
+  renderToc();
   rebuildChannelClusters();
   markSpeakerBreaksInEditor();
 }

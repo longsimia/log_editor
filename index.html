@@ -337,7 +337,7 @@ input[type=file]{display:none}
     </div>
   </div>
   <div style="padding:16px 24px 8px;text-align:center;font-size:12px;color:var(--sub);line-height:1.8">
-    本工具使用 Claude 與 ChatGPT 輔助製作。您可以自由修改及使用。<br>
+    本工具使用 Claude 與 ChatGPT 輔助製作。您可以在常識範圍內自由進行非商業營利的修改及使用。<br>
     您上傳的檔案與所有編輯內容均於瀏覽器本地端處理，不會傳送至任何伺服器，亦不會被收集或用於訓練。<br>
     <span style="opacity:.65">*本工具載入 Google Fonts 字型服務，Google 可能依其隱私權政策記錄基本連線資訊（如 IP 位址）。</span>
   </div>
@@ -1255,21 +1255,23 @@ function attachDividerHandlers(div){
     setTimeout(()=>div.style.opacity='.4', 0);
     e.dataTransfer.effectAllowed='move';
   });
-  div.addEventListener('dragend', ()=>{ div.style.opacity=''; _msgDragSrc=null; });
+  div.addEventListener('dragend', ()=>{ div.style.opacity=''; clearCurrentDragMarker(); _msgDragSrc=null; });
   div.addEventListener('dragover', e=>{
     if(!_msgDragSrc||_msgDragSrc===div) return;
     e.preventDefault();
-    div.classList.toggle('drag-over-top', e.clientY - div.getBoundingClientRect().top < div.offsetHeight/2);
-    div.classList.toggle('drag-over-bot', e.clientY - div.getBoundingClientRect().top >= div.offsetHeight/2);
+    updateDragHoverState(div, e.clientY);
   });
-  div.addEventListener('dragleave', ()=>div.classList.remove('drag-over-top','drag-over-bot'));
   div.addEventListener('drop', e=>{
     e.preventDefault();
     if(!_msgDragSrc||_msgDragSrc===div) return;
     const isTop = div.classList.contains('drag-over-top');
     div.classList.remove('drag-over-top','drag-over-bot');
+    clearCurrentDragMarker();
+    _msgDragSrc.style.opacity = '';
+    _msgDragSrc.classList.remove('dragging','drag-over-top','drag-over-bot');
     isTop ? div.parentNode.insertBefore(_msgDragSrc,div) : div.parentNode.insertBefore(_msgDragSrc,div.nextSibling);
-    _msgDragSrc=null; reindexMsgs(); rebuildChannelClusters();
+    _msgDragSrc=null;
+    schedulePostDropRefresh();
   });
 }
 function insertDivider(refMsg, mode){
@@ -1748,34 +1750,61 @@ function attachMsgHandlers(msg){
   });
   msg.addEventListener('dragend', ()=>{
     msg.classList.remove('dragging','drag-over-top','drag-over-bot');
-    document.querySelectorAll('.msg').forEach(m=>m.classList.remove('drag-over-top','drag-over-bot'));
+    clearCurrentDragMarker();
     _msgDragSrc = null;
   });
   msg.addEventListener('dragover', e=>{
     if(!_msgDragSrc || _msgDragSrc===msg) return;
     e.preventDefault();
-    msg.classList.remove('drag-over-top','drag-over-bot');
-    const half = msg.getBoundingClientRect().height/2;
-    if(e.clientY - msg.getBoundingClientRect().top < half) msg.classList.add('drag-over-top');
-    else msg.classList.add('drag-over-bot');
-  });
-  msg.addEventListener('dragleave', ()=>{
-    msg.classList.remove('drag-over-top','drag-over-bot');
+    updateDragHoverState(msg, e.clientY);
   });
   msg.addEventListener('drop', e=>{
     e.preventDefault();
     if(!_msgDragSrc || _msgDragSrc===msg) return;
     const isTop = msg.classList.contains('drag-over-top');
     msg.classList.remove('drag-over-top','drag-over-bot');
+    clearCurrentDragMarker();
+    _msgDragSrc.style.opacity = '';
+    _msgDragSrc.classList.remove('dragging','drag-over-top','drag-over-bot');
     if(isTop) msg.parentNode.insertBefore(_msgDragSrc, msg);
     else msg.parentNode.insertBefore(_msgDragSrc, msg.nextSibling);
     _msgDragSrc = null;
-    reindexMsgs();
-    rebuildChannelClusters();
+    schedulePostDropRefresh();
   });
 }
 
 let _msgDragSrc = null;
+let _msgDragHover = null;
+let _postDropRefreshQueued = false;
+function clearCurrentDragMarker(){
+  if(!_msgDragHover) return;
+  _msgDragHover.classList.remove('drag-over-top','drag-over-bot');
+  _msgDragHover = null;
+}
+function runAfterNextPaint(fn){
+  requestAnimationFrame(fn);
+}
+function schedulePostDropRefresh(){
+  if(_postDropRefreshQueued) return;
+  _postDropRefreshQueued = true;
+  runAfterNextPaint(()=>{
+    _postDropRefreshQueued = false;
+    reindexMsgs();
+    rebuildChannelClusters();
+  });
+}
+function updateDragHoverState(target, clientY){
+  if(!target) return;
+  const rect = target.getBoundingClientRect();
+  const offset = clientY - rect.top;
+  const nextPos = offset < rect.height / 2 ? 'top' : 'bot';
+  if(_msgDragHover && _msgDragHover !== target){
+    _msgDragHover.classList.remove('drag-over-top','drag-over-bot');
+  }
+  _msgDragHover = target;
+  target.classList.toggle('drag-over-top', nextPos === 'top');
+  target.classList.toggle('drag-over-bot', nextPos === 'bot');
+}
 
 function reindexMsgs(){
   document.querySelectorAll('.msg').forEach((m,i)=>{ m.dataset.idx=String(i); });
@@ -2811,26 +2840,26 @@ function attachCGHandlers(div){
   div.addEventListener('dragend', () => {
     div.style.opacity='';
     div.classList.remove('drag-over-top','drag-over-bot');
+    clearCurrentDragMarker();
     _msgDragSrc = null;
   });
   div.addEventListener('dragover', e => {
     if(!_msgDragSrc || _msgDragSrc===div) return;
     e.preventDefault();
-    div.classList.remove('drag-over-top','drag-over-bot');
-    const half = div.getBoundingClientRect().height/2;
-    div.classList.add(e.clientY - div.getBoundingClientRect().top < half ? 'drag-over-top' : 'drag-over-bot');
+    updateDragHoverState(div, e.clientY);
   });
-  div.addEventListener('dragleave', () => div.classList.remove('drag-over-top','drag-over-bot'));
   div.addEventListener('drop', e => {
     e.preventDefault();
     if(!_msgDragSrc || _msgDragSrc===div) return;
     const isTop = div.classList.contains('drag-over-top');
     div.classList.remove('drag-over-top','drag-over-bot');
+    clearCurrentDragMarker();
+    _msgDragSrc.style.opacity = '';
+    _msgDragSrc.classList.remove('dragging','drag-over-top','drag-over-bot');
     if(isTop) div.parentNode.insertBefore(_msgDragSrc, div);
     else div.parentNode.insertBefore(_msgDragSrc, div.nextSibling);
     _msgDragSrc = null;
-    reindexMsgs();
-    rebuildChannelClusters();
+    schedulePostDropRefresh();
   });
 }
 

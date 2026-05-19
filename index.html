@@ -1781,17 +1781,19 @@ function clearCurrentDragMarker(){
   _msgDragHover.classList.remove('drag-over-top','drag-over-bot');
   _msgDragHover = null;
 }
-function runAfterNextPaint(fn){
-  requestAnimationFrame(fn);
-}
 function schedulePostDropRefresh(){
   if(_postDropRefreshQueued) return;
   _postDropRefreshQueued = true;
-  runAfterNextPaint(()=>{
+  const run = ()=>{
     _postDropRefreshQueued = false;
     reindexMsgs();
     rebuildChannelClusters();
-  });
+  };
+  if(window.requestIdleCallback){
+    requestIdleCallback(run, {timeout: 180});
+  }else{
+    setTimeout(run, 80);
+  }
 }
 function updateDragHoverState(target, clientY){
   if(!target) return;

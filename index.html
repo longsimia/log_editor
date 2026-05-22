@@ -14,7 +14,7 @@
   --topbar:#2b2d31;--btn-bg:rgba(255,255,255,.08);--btn-hover:rgba(255,255,255,.14);
   --focus-ring:rgba(255,255,255,.18);--focus-bg:rgba(255,255,255,.05);
   --modal-bg:#2b2d31;--modal-border:#3a3c42;
-  --channel-cluster-bg:#2b2d31;
+  --channel-cluster-bg:#2b2d31;--divider:#7b8088;
   --font:'Noto Sans TC','Hiragino Sans','YuGothic',sans-serif;--fs:15px;
 }
 [data-theme="light"]{
@@ -23,7 +23,7 @@
   --topbar:#ffffff;--btn-bg:rgba(0,0,0,.06);--btn-hover:rgba(0,0,0,.1);
   --focus-ring:rgba(0,0,0,.2);--focus-bg:rgba(0,0,0,.03);
   --modal-bg:#ffffff;--modal-border:#e3e5e8;--input-bg:#f0f0f0;
-  --channel-cluster-bg:#eceff3;
+  --channel-cluster-bg:#eceff3;--divider:#e3e5e8;
 }
 body{background:var(--bg);font-family:var(--font);min-height:100vh;color:var(--text);transition:background .2s,color .2s}
 #wrap{max-width:860px;margin:0 auto;background:var(--chat);min-height:100vh;transition:background .2s}
@@ -309,7 +309,7 @@ input[type=file]{display:none}
 /* ── 分隔線區塊 ── */
 .msg-divider{position:relative;padding:8px 36px;display:flex;align-items:center;transition:background .1s}
 .msg-divider:hover{background:var(--hover)}
-.msg-divider hr{flex:1;border:none;border-top:1px solid var(--border);margin:0}
+.msg-divider hr{flex:1;height:0;border:0;border-top:1px solid var(--divider)!important;background:none;color:var(--divider);margin:0;opacity:1}
 .msg-cg .msg-actions{position:absolute;right:8px;top:6px;display:flex;flex-direction:column;gap:3px;opacity:0;transition:opacity .15s}
 .msg-cg:hover .msg-actions{opacity:1}
 .msg-divider .msg-actions{top:50%;transform:translateY(-50%);right:8px}
@@ -2745,8 +2745,8 @@ function buildReadOnlyHtml(previewMode=false){
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#1e1f22;--chat:#313338;--text:#dbdee1;--border:#232428;--topbar:#2b2d31;--modal-border:#3a3c42;--channel-cluster-bg:#2b2d31}
-[data-theme=light]{--bg:#f2f3f5;--chat:#fff;--text:#2e3338;--border:#e3e5e8;--topbar:#fff;--modal-border:#e3e5e8;--channel-cluster-bg:#eceff3}
+:root{--bg:#1e1f22;--chat:#313338;--text:#dbdee1;--border:#232428;--topbar:#2b2d31;--modal-border:#3a3c42;--channel-cluster-bg:#2b2d31;--divider:#7b8088}
+[data-theme=light]{--bg:#f2f3f5;--chat:#fff;--text:#2e3338;--border:#e3e5e8;--topbar:#fff;--modal-border:#e3e5e8;--channel-cluster-bg:#eceff3;--divider:#e3e5e8}
 body{background:var(--bg);font-family:'Noto Sans TC',sans-serif;min-height:100vh;color:var(--text);transition:background .2s,color .2s}
 body.nm-hidden-view .msg-row.is-unnamed.unnamed-loose .txta{padding-bottom:0}
 body.nm-hidden-view .msg-row.is-unnamed.unnamed-after-cluster .txta{padding-top:0}
@@ -2762,6 +2762,7 @@ body.nm-hidden-view .channel-cluster-vw{margin-top:32px;margin-bottom:38px}
 .channel-cluster-vw{margin:0;background:var(--channel-cluster-bg);position:relative;padding-left:4px;overflow:hidden}
 .channel-cluster-vw::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:4px;background:var(--channel-strong,#8fb4e8);border-radius:0 4px 4px 0}
 .channel-cluster-vw .msg-row{padding-top:18px;padding-bottom:24px;padding-left:16px}
+body.nm-hidden-view .channel-cluster-vw .msg-row-noav{padding-left:32px}
 .avcol{flex-shrink:0;margin-top:5px}
 .avc{border-radius:50%;flex-shrink:0}
 .avt{display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500}
@@ -2779,7 +2780,7 @@ body.nm-hidden-view .channel-cluster-vw{margin-top:32px;margin-bottom:38px}
 .txta p:empty,.txta p>br:only-child{min-height:1.6em}
 .txta a{color:inherit;text-decoration:underline;text-underline-offset:2px;opacity:.85}
 .txta a:hover{opacity:1}
-.vw-divider{padding:8px 36px}.vw-divider hr{border:none;border-top:1px solid var(--border)}
+.vw-divider{padding:8px 36px}.vw-divider hr{height:0;border:0;border-top:1px solid var(--divider)!important;background:none;color:var(--divider);opacity:1}
 @media (max-width: 768px){
   #topbar{padding:10px 12px;gap:8px}
   #topbar h1{font-size:14px}
@@ -2787,6 +2788,7 @@ body.nm-hidden-view .channel-cluster-vw{margin-top:32px;margin-bottom:38px}
   .msg-row{gap:12px;padding:12px 18px 14px 14px}
   .msg-row-noav{padding-left:18px}
   .channel-cluster-vw .msg-row{padding-top:12px;padding-bottom:14px;padding-left:12px}
+  body.nm-hidden-view .channel-cluster-vw .msg-row-noav{padding-left:14px}
   .avcol{margin-top:2px}
   .nmrow{margin-bottom:2px}
   .txta{font-size:14px;line-height:1.7}

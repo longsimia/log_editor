@@ -94,10 +94,17 @@ body{background:var(--bg);font-family:var(--font);min-height:100vh;color:var(--t
 .txt{font-size:var(--fs);color:var(--text);line-height:1.6;outline:none;border-radius:4px;padding:2px 4px;margin:-2px -4px;caret-color:var(--text)}
 .txt:focus{background:var(--focus-bg);box-shadow:0 0 0 1.5px var(--focus-ring)}
 .txt p{margin:0;line-height:inherit;scroll-margin-top:64px;white-space:break-spaces}.txt p:empty,.txt p>br:only-child{min-height:1.6em}
+.txt p.page-center{display:block;width:calc(100% + var(--page-center-shift,54px));margin-left:calc(var(--page-center-shift,54px) * -1);text-align:center!important}
+.av-hidden .msg .txt p.page-center{width:100%;margin-left:0}
 .ws-only{display:inline-block;min-width:1ch;white-space:break-spaces}
-.txt a{color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;opacity:.85}
+.txt a{color:inherit;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:2px;cursor:pointer;opacity:.85}
+.txt a.link-colored{text-decoration:none!important}
+.txt a.link-colored .theme-text-color{display:inline-block;text-decoration:none!important;border-bottom:1px solid currentColor;padding-bottom:1px;line-height:inherit}
 .theme-text-color{color:var(--sel-dark)!important}
 [data-theme="light"] .theme-text-color{color:var(--sel-light)!important}
+[data-theme="light"] .nm{color:var(--nm-light)!important}
+[data-theme="light"] .txt a{color:#8f96a3!important}
+[data-theme="light"] .txt a.link-colored .theme-text-color{color:var(--sel-light)!important}
 
 /* ── 頻道群組 ── */
 .channel-cluster{position:relative;z-index:0}
@@ -153,7 +160,7 @@ body{background:var(--bg);font-family:var(--font);min-height:100vh;color:var(--t
 }
 #fmt-color-panel.open{display:block}
 .fmt-color-row{display:flex;align-items:center;gap:6px}
-.fmt-suggest{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fmt-suggest{display:grid;grid-template-columns:repeat(6,18px);column-gap:6px;row-gap:6px;margin-top:8px;min-height:18px;justify-content:center}
 .fmt-swatch,.channel-swatch{
   width:18px;height:18px;border-radius:999px;border:1px solid var(--modal-border);cursor:pointer;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);flex-shrink:0
@@ -248,9 +255,9 @@ input[type=file]{display:none}
 
 
 /* ── 目錄面板（Notion 風格 hover 展開） ── */
-#toc-panel{position:fixed;right:0;top:50%;transform:translateY(-50%);width:10px;height:auto;max-height:80vh;background:var(--modal-border);border-radius:6px 0 0 6px;z-index:200;display:flex;flex-direction:row;overflow:hidden;transition:width .22s cubic-bezier(.4,0,.2,1),background .15s;cursor:pointer}
-#toc-panel:hover,#toc-panel.toc-expanded{width:230px;background:var(--topbar);border:1px solid var(--modal-border);border-right:none;box-shadow:-4px 0 16px rgba(0,0,0,.25);cursor:default;border-radius:10px 0 0 10px}
-#toc-inner{opacity:0;width:230px;min-width:230px;display:flex;flex-direction:column;transition:opacity .15s .05s;pointer-events:none;overflow:hidden}
+#toc-panel{position:fixed;right:0;top:50%;transform:translateY(-50%);width:10px;height:auto;max-height:80vh;background:var(--modal-border);border-radius:6px 0 0 6px;z-index:200;display:flex;flex-direction:row;overflow:hidden;transition:width .22s cubic-bezier(.4,0,.2,1),background .15s;cursor:pointer;--toc-panel-w:230px}
+#toc-panel:hover,#toc-panel.toc-expanded{width:var(--toc-panel-w,230px);background:var(--topbar);border:1px solid var(--modal-border);border-right:none;box-shadow:-4px 0 16px rgba(0,0,0,.25);cursor:default;border-radius:10px 0 0 10px}
+#toc-inner{opacity:0;width:var(--toc-panel-w,230px);min-width:var(--toc-panel-w,230px);display:flex;flex-direction:column;transition:opacity .15s .05s;pointer-events:none;overflow:hidden}
 #toc-panel:hover #toc-inner,#toc-panel.toc-expanded #toc-inner{opacity:1;pointer-events:auto}
 #toc-header{padding:10px 14px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid var(--modal-border)}
 #toc-header span{font-size:12px;font-weight:500;color:var(--sub);letter-spacing:.05em;text-transform:uppercase}
@@ -270,11 +277,17 @@ input[type=file]{display:none}
 /* hover 展開時不縮 wrap（浮在頁面上） */
 
 /* ── 超連結 tooltip ── */
-#link-tooltip{position:fixed;z-index:400;background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:8px;padding:6px 10px;display:none;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:var(--font);max-width:340px}
-#link-tooltip-url{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex:1}
-#link-tooltip-open{font-size:11px;color:#5865f2;cursor:pointer;text-decoration:none;flex-shrink:0}
-#link-tooltip-edit{font-size:11px;color:var(--text);cursor:pointer;padding:2px 7px;border-radius:4px;background:var(--btn-bg);border:none;font-family:var(--font);flex-shrink:0}
-#link-tooltip-remove{font-size:11px;color:#ed4245;cursor:pointer;padding:2px 7px;border-radius:4px;background:var(--btn-bg);border:none;font-family:var(--font);flex-shrink:0}
+#link-tooltip{position:fixed;z-index:400;background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:14px;padding:8px 10px;display:none;align-items:center;gap:8px;box-shadow:0 10px 28px rgba(0,0,0,.22);font-family:var(--font);max-width:420px}
+#link-tooltip-bar{display:flex;align-items:center;gap:8px;min-width:0;flex:1;background:var(--btn-bg);border:1px solid var(--modal-border);border-radius:999px;padding:8px 12px}
+#link-tooltip-icon{width:16px;height:16px;flex-shrink:0;color:var(--sub);opacity:.95}
+#link-tooltip-url{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+#link-tooltip-open{display:flex;align-items:center;color:inherit;text-decoration:none;min-width:0;flex:1}
+#link-tooltip-edit,#link-tooltip-remove{font-size:12px;color:var(--text);cursor:pointer;padding:0 4px;border:none;background:none;font-family:var(--font);flex-shrink:0}
+#link-tooltip-remove{color:#ed4245}
+#fmt-link-panel{display:none;position:fixed;z-index:320;background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:14px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.22);min-width:320px;max-width:min(460px,calc(100vw - 16px))}
+#fmt-link-panel.open{display:block}
+#fmt-link-input{width:100%;font-size:14px;font-family:var(--font);background:var(--panel);color:var(--text);border:1px solid #6aa3ff;border-radius:10px;padding:10px 12px;outline:none}
+#fmt-link-hint{margin-top:6px;font-size:11px;color:var(--sub)}
 
 /* ── 插入圖片（CG） ── */
 .msg-cg{position:relative;padding:12px 20px;transition:background .1s}
@@ -389,7 +402,6 @@ input[type=file]{display:none}
     </div>
   </div>
   <button class="tbtn" id="btn-export" onclick="openExportPreview()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     輸出預覽
   </button>
 </div>
@@ -401,13 +413,18 @@ input[type=file]{display:none}
   <button onclick="fmtStrike()" title="刪除線"><s>S</s></button>
   <button id="btn-fmt-color" onmousedown="event.preventDefault();openFmtColorPicker()" title="文字顏色">A</button>
   <div class="sep"></div>
-  <button onclick="fmtLink()" title="插入超連結">🔗</button>
+  <button onmousedown="event.preventDefault();fmtLink()" title="插入超連結">🔗</button>
   <div class="sep"></div>
   <button onclick="fmtAlignToggle()" id="fmt-center" title="置中（點擊切換）">≡</button>
   <div class="sep"></div>
   <button onclick="fmtFontSize(-1)" title="縮小字號">A−</button>
   <span id="fmt-size" style="font-size:11px;color:var(--sub);min-width:28px;text-align:center;pointer-events:none">—</span>
   <button onclick="fmtFontSize(+1)" title="放大字號">A+</button>
+</div>
+<div id="fmt-link-panel" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()">
+  <input type="text" id="fmt-link-input" placeholder="貼上網址或輸入網址" spellcheck="false" autocomplete="off"
+    onkeydown="if(event.key==='Enter'){event.preventDefault();applyFmtLink()}">
+  <div id="fmt-link-hint">按 Enter 套用超連結</div>
 </div>
 <div id="fmt-color-panel" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()">
   <div class="fmt-color-row">
@@ -466,6 +483,10 @@ input[type=file]{display:none}
 <div class="modal-overlay" id="modal-channel" style="display:none" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal" style="width:520px">
     <h2>頻道管理</h2>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+      <input type="text" id="channel-add-input" class="name-input" placeholder="新增頻道名稱">
+      <button class="mbtn mbtn-ok" onclick="addManualChannel()">＋ 新增頻道</button>
+    </div>
     <div id="channel-list"></div>
     <div class="modal-actions" style="margin-top:16px">
       <button class="mbtn mbtn-cancel" onclick="document.getElementById('modal-channel').style.display='none'">關閉</button>
@@ -486,6 +507,41 @@ input[type=file]{display:none}
       <div class="modal-actions">
         <button class="mbtn mbtn-cancel" onclick="document.getElementById('modal-nm').style.display='none'">取消</button>
         <button class="mbtn mbtn-ok" onclick="applyNameEdit()">套用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 通用文字輸入 Modal -->
+<div class="modal-overlay" id="modal-text-prompt" style="display:none" onclick="if(event.target===this)closeTextPrompt()">
+  <div class="modal" style="width:560px;max-width:min(560px,calc(100vw - 24px))">
+    <h2 id="text-prompt-title">輸入內容</h2>
+    <div class="modal-body">
+      <div id="text-prompt-preview" style="display:none;margin-bottom:12px;padding:10px 12px;border:1px solid var(--modal-border);border-radius:10px;background:var(--panel)">
+        <div id="text-prompt-preview-name" style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px"></div>
+        <div id="text-prompt-preview-body" style="font-size:13px;line-height:1.7;color:var(--sub);white-space:pre-wrap;max-height:180px;overflow-y:auto;padding-right:4px"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="font-size:13px;color:var(--sub);flex-shrink:0" id="text-prompt-label"></div>
+        <input type="text" id="text-prompt-input" class="name-input" style="flex:1;max-width:260px" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();submitTextPrompt()}">
+      </div>
+      <div class="modal-actions">
+        <button class="mbtn mbtn-cancel" onclick="closeTextPrompt()">取消</button>
+        <button class="mbtn mbtn-ok" onclick="submitTextPrompt()">確定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 通用確認 Modal -->
+<div class="modal-overlay" id="modal-confirm" style="display:none" onclick="if(event.target===this)closeConfirmModal()">
+  <div class="modal" style="width:460px;max-width:min(460px,calc(100vw - 24px))">
+    <h2 id="confirm-title">請確認</h2>
+    <div class="modal-body">
+      <div style="font-size:14px;color:var(--text);line-height:1.7;white-space:pre-wrap" id="confirm-message"></div>
+      <div class="modal-actions">
+        <button class="mbtn mbtn-cancel" id="confirm-cancel-btn" onclick="closeConfirmModal()">取消</button>
+        <button class="mbtn mbtn-ok" id="confirm-ok-btn" onclick="submitConfirmModal()">確定</button>
       </div>
     </div>
   </div>
@@ -536,7 +592,7 @@ input[type=file]{display:none}
     <div id="toc-header">
       <span>目錄</span>
       <div style="display:flex;gap:4px;align-items:center">
-        <button id="toc-clear" onclick="tocClearAll()" title="清除所有目錄項目" style="border:none;background:none;color:var(--sub);font-size:12px;cursor:pointer;font-family:var(--font);padding:0 4px">清除</button>
+        <button id="toc-clear" onclick="tocClearAll()" title="清除所有目錄條目" style="border:none;background:none;color:var(--sub);font-size:12px;cursor:pointer;font-family:var(--font);padding:0 4px">清除</button>
         <button id="toc-close" onclick="toggleToc()" style="color:var(--sub);margin-top:1px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a2 2 0 000-4H8a2 2 0 000 4h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></button>
       </div>
     </div>
@@ -550,8 +606,17 @@ input[type=file]{display:none}
 
 <!-- 超連結 tooltip -->
 <div id="link-tooltip">
-  <span id="link-tooltip-url"></span>
-  <a id="link-tooltip-open" target="_blank" rel="noopener">↗</a>
+  <div id="link-tooltip-bar">
+    <svg id="link-tooltip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M3 12h18"></path>
+      <path d="M12 3a15 15 0 010 18"></path>
+      <path d="M12 3a15 15 0 000 18"></path>
+    </svg>
+    <a id="link-tooltip-open" target="_blank" rel="noopener">
+      <span id="link-tooltip-url"></span>
+    </a>
+  </div>
   <button id="link-tooltip-edit" onclick="editLink()">編輯</button>
   <button id="link-tooltip-remove" onclick="removeLink()">移除</button>
 </div>
@@ -612,14 +677,12 @@ function setNameVisibility(visible){
     // 恢復顯示名字：清除所有自訂內文顏色
     document.querySelectorAll('.msg .txt').forEach(txt=>{ txt.style.color = ''; });
   } else {
-    // 隱藏名字：套用 txtColorMap（未設定則預設用角色名字顏色）
+    // 隱藏名字：套用深 / 淺色分開的內文顏色
+    const mode = getThemeMode();
     document.querySelectorAll('.msg').forEach(msg=>{
       const name = msg.dataset.name || '';
-      const charColor = msg.dataset.color || '';
-      // txtColorMap[name] 存在（含空字串）才用 map，否則用角色顏色
-      const c = (name in txtColorMap) ? (txtColorMap[name] || '') : charColor;
       const txt = msg.querySelector('.txt');
-      if(txt) txt.style.color = c;
+      if(txt) txt.style.color = getTextThemeColor(name, mode) || '';
     });
   }
   markSpeakerBreaksInEditor();
@@ -646,6 +709,8 @@ function markSpeakerBreaksInEditor(){
 
 // txtColorMap: name -> color string (or '' for default)
 const txtColorMap = {};
+const charThemeColorMap = {};
+const txtThemeColorMap = {};
 const DEFAULT_CHANNEL = 'main';
 const channelColorMap = {};
 const channelGroupModeMap = {};
@@ -654,6 +719,8 @@ const channelDescMap = {};
 const hiddenChannelMap = {};
 let channelOrder = [];
 let channelDragKey = null;
+let _textPromptResolver = null;
+let _confirmResolver = null;
 
 function normalizeChannelLabel(raw){
   const cleaned = String(raw||'').replace(/[\[\]]/g,'').trim();
@@ -707,13 +774,14 @@ function getChannelPalette(channel){
 }
 function getCharacterColorSuggestions(){
   const counts = new Map();
+  const mode = getThemeMode();
   document.querySelectorAll('.msg[data-name]').forEach(msg=>{
     const name = msg.dataset.name || '';
     counts.set(name, (counts.get(name)||0) + 1);
   });
   return [...counts.entries()]
     .map(([name,count])=>{
-      const color = (charData[name]?.color) || document.querySelector(`.msg[data-name="${CSS.escape(name)}"]`)?.dataset.color || '';
+      const color = getCharacterThemeColor(name, mode) || document.querySelector(`.msg[data-name="${CSS.escape(name)}"]`)?.dataset.color || '';
       return {name,count,color:normalizeHexColor(color),priority:isNarratorPriorityName(name) ? 0 : 1};
     })
     .filter(item=>item.color)
@@ -791,15 +859,20 @@ function applyChannelGrouping(channel, enabled){
 function renameChannelLabel(channel){
   const key = normalizeChannelLabel(channel).toLowerCase();
   const current = getChannelDisplayLabel(channel);
-  const next = prompt('自定義頻道名稱：', current);
-  if(next === null) return;
-  const trimmed = next.trim();
-  if(!trimmed){
-    delete channelLabelMap[key];
-  } else {
-    channelLabelMap[key] = trimmed;
-  }
-  renderChannelManager();
+  openTextPrompt({
+    title:'自定義頻道名稱',
+    label:'頻道名稱：',
+    value:current,
+    onConfirm(next){
+      const trimmed = next.trim();
+      if(!trimmed){
+        delete channelLabelMap[key];
+      } else {
+        channelLabelMap[key] = trimmed;
+      }
+      renderChannelManager();
+    }
+  });
 }
 function applyChannelDescription(channel, value){
   const key = normalizeChannelLabel(channel).toLowerCase();
@@ -838,13 +911,47 @@ function getChannelStats(){
     counts.set(channel, (counts.get(channel)||0) + 1);
   });
   const seenKeys = new Set(counts.keys());
-  channelOrder = channelOrder.filter(key=>seenKeys.has(key));
+  channelOrder = channelOrder.filter((key, idx, arr)=>arr.indexOf(key) === idx);
   seenKeys.forEach(key=>{ if(!channelOrder.includes(key)) channelOrder.push(key); });
   channelOrder = channelOrder.filter(key=>key !== DEFAULT_CHANNEL);
-  if(seenKeys.has(DEFAULT_CHANNEL)) channelOrder.unshift(DEFAULT_CHANNEL);
+  if(seenKeys.has(DEFAULT_CHANNEL) || channelLabelMap[DEFAULT_CHANNEL] || channelColorMap[DEFAULT_CHANNEL] || channelGroupModeMap[DEFAULT_CHANNEL] !== undefined) channelOrder.unshift(DEFAULT_CHANNEL);
   return channelOrder
-    .filter(key=>counts.has(key))
-    .map(channel=>({channel,count:counts.get(channel)}));
+    .map(channel=>({channel,count:counts.get(channel) || 0}));
+}
+function addManualChannel(){
+  const input = document.getElementById('channel-add-input');
+  if(!input) return;
+  const raw = String(input.value || '').trim();
+  if(!raw) return;
+  const channel = normalizeChannelLabel(raw);
+  const key = channel.toLowerCase();
+  if(!channelOrder.includes(channel)) channelOrder.push(channel);
+  if(raw !== channel) channelLabelMap[key] = raw;
+  if(!(key in channelGroupModeMap) && !isDefaultChannel(channel)) channelGroupModeMap[key] = true;
+  input.value = '';
+  renderChannelManager();
+  renderHideMenu();
+}
+function deleteManualChannel(channel){
+  const normalized = normalizeChannelLabel(channel);
+  const key = normalized.toLowerCase();
+  if(isDefaultChannel(normalized)) return;
+  const hasMsg = !!document.querySelector(`.msg[data-channel="${CSS.escape(normalized)}"]`);
+  if(hasMsg) return;
+  openConfirmModal({
+    title:'刪除頻道',
+    message:`確定刪除頻道「${getChannelDisplayLabel(normalized)}」？`,
+    onConfirm(){
+      channelOrder = channelOrder.filter(item=>normalizeChannelLabel(item) !== normalized);
+      delete channelColorMap[key];
+      delete channelGroupModeMap[key];
+      delete channelLabelMap[key];
+      delete channelDescMap[key];
+      delete hiddenChannelMap[key];
+      renderChannelManager();
+      renderHideMenu();
+    }
+  });
 }
 function syncHideMenuControls(){
   const av = document.getElementById('hide-avatar-toggle');
@@ -872,6 +979,66 @@ function renderHideMenu(){
 }
 function closeTopbarMenus(){
   document.querySelectorAll('.menu-panel.open').forEach(el=>el.classList.remove('open'));
+}
+function openTextPrompt({title='輸入內容', label='', value='', placeholder='', previewName='', previewBody='', onConfirm}={}){
+  _textPromptResolver = typeof onConfirm === 'function' ? onConfirm : null;
+  document.getElementById('text-prompt-title').textContent = title;
+  document.getElementById('text-prompt-label').textContent = label;
+  const preview = document.getElementById('text-prompt-preview');
+  const previewNameEl = document.getElementById('text-prompt-preview-name');
+  const previewBodyEl = document.getElementById('text-prompt-preview-body');
+  const hasPreview = String(previewName || '').trim() || String(previewBody || '').trim();
+  preview.style.display = hasPreview ? 'block' : 'none';
+  previewNameEl.textContent = previewName || '';
+  previewBodyEl.textContent = previewBody || '';
+  const input = document.getElementById('text-prompt-input');
+  input.value = value;
+  input.placeholder = placeholder;
+  document.getElementById('modal-text-prompt').style.display = 'flex';
+  setTimeout(()=>{
+    input.focus();
+    input.select();
+  },0);
+}
+function closeTextPrompt(){
+  document.getElementById('modal-text-prompt').style.display = 'none';
+  _textPromptResolver = null;
+}
+function submitTextPrompt(){
+  const input = document.getElementById('text-prompt-input');
+  const fn = _textPromptResolver;
+  const value = input.value;
+  closeTextPrompt();
+  if(fn) fn(value);
+}
+function openConfirmModal({title='請確認', message='', confirmText='確定', onConfirm}={}){
+  _confirmResolver = typeof onConfirm === 'function' ? onConfirm : null;
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+  document.getElementById('confirm-ok-btn').textContent = confirmText;
+  const cancelBtn = document.getElementById('confirm-cancel-btn');
+  if(cancelBtn) cancelBtn.style.display = '';
+  document.getElementById('modal-confirm').style.display = 'flex';
+}
+function openInfoModal({title='此頁面說明', message='', confirmText='確定'}={}){
+  _confirmResolver = null;
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+  document.getElementById('confirm-ok-btn').textContent = confirmText;
+  const cancelBtn = document.getElementById('confirm-cancel-btn');
+  if(cancelBtn) cancelBtn.style.display = 'none';
+  document.getElementById('modal-confirm').style.display = 'flex';
+}
+function closeConfirmModal(){
+  document.getElementById('modal-confirm').style.display = 'none';
+  const cancelBtn = document.getElementById('confirm-cancel-btn');
+  if(cancelBtn) cancelBtn.style.display = '';
+  _confirmResolver = null;
+}
+function submitConfirmModal(){
+  const fn = _confirmResolver;
+  closeConfirmModal();
+  if(fn) fn();
 }
 function toggleTopbarMenu(id){
   const panel = document.getElementById(id);
@@ -931,6 +1098,7 @@ function buildChannelRowHtml(channel, count){
   const grouped = isChannelGrouped(channel);
   const label = getChannelDisplayLabel(channel);
   const desc = getChannelDescription(channel);
+  const canDelete = !isMain && count === 0;
   return `<div class="channel-row" draggable="true" ondragstart="channelDragStart('${esc(channel)}',event)" ondragover="channelDragOver('${esc(channel)}',event)" ondragleave="channelDragLeave(event)" ondrop="channelDrop('${esc(channel)}',event)" ondragend="channelDragEnd(event)">
     <div class="channel-meta">
       ${buildChannelSuggestHtml(channel, palette)}
@@ -939,7 +1107,8 @@ function buildChannelRowHtml(channel, count){
           <button type="button" class="channel-name-btn" onclick="renameChannelLabel('${esc(channel)}')">[${escHtml(label)}]</button>
           <span class="channel-sub">${count} 則訊息・${isMain || !grouped ? '維持原樣不標記' : '套用群組標籤'}</span>
         </div>
-        ${isMain ? '' : `<textarea class="channel-desc" placeholder="頻道說明（將滑鼠移到訊息上方時顯示）" oninput="applyChannelDescription('${esc(channel)}',this.value)">${escHtml(desc)}</textarea>`}
+        ${isMain ? '' : `<textarea class="channel-desc" placeholder="頻道說明（將滑鼠移到群組上方時顯示）" oninput="applyChannelDescription('${esc(channel)}',this.value)">${escHtml(desc)}</textarea>`}
+        ${canDelete ? `<div style="margin-top:8px"><button class="mbtn mbtn-danger" style="${CHAR_ACTION_BTN_STYLE}" onclick="deleteManualChannel('${esc(channel)}')">刪除頻道</button></div>` : ''}
       </div>
     </div>
     ${isMain ? '' : `<label class="channel-toggle">
@@ -960,6 +1129,8 @@ function renderChannelManager(){
 }
 function openChannelManager(){
   renderChannelManager();
+  const input = document.getElementById('channel-add-input');
+  if(input) input.value = '';
   document.getElementById('modal-channel').style.display='flex';
 }
 function unwrapChannelClusters(wrap){
@@ -1048,16 +1219,33 @@ function setTxtColorForChar(name, color){
   // color='' 表示切換回 CSS 主題文字色（從 map 移除，讓 DOM 顯示空字串）
   // color=具體色碼 表示自訂顏色（存入 map）
   if(color !== ''){ txtColorMap[name] = color; } else { delete txtColorMap[name]; }
-  // 只在名字隱藏時才套用到 DOM
-  if(!_nmVisible){
-    document.querySelectorAll(`.msg[data-name="${CSS.escape(name)}"] .txt`).forEach(txt=>{
-      txt.style.color = color || '';
-    });
-  }
+  ensureTextThemeColors(name);
+  txtThemeColorMap[name].dark = color || getDefaultTextThemeColor('dark');
+  txtThemeColorMap[name].light = color || getDefaultTextThemeColor('light');
+  if(!_nmVisible) syncHiddenTextColors();
+}
+function setTxtThemeColorForChar(name, mode, color){
+  ensureTextThemeColors(name);
+  txtThemeColorMap[name][mode] = color;
+  if(!_nmVisible) syncHiddenTextColors();
+}
+function setTxtThemeColorForCharBoth(name, color){
+  ensureTextThemeColors(name);
+  ensureCharacterThemeColors(name);
+  txtThemeColorMap[name].dark = charThemeColorMap[name].dark || color || getCharacterResolvedColor(name);
+  txtThemeColorMap[name].light = charThemeColorMap[name].light || color || getCharacterResolvedColor(name);
+  if(!_nmVisible) syncHiddenTextColors();
+}
+function resetTxtThemeColorForChar(name){
+  ensureTextThemeColors(name);
+  txtThemeColorMap[name].dark = getDefaultTextThemeColor('dark');
+  txtThemeColorMap[name].light = getDefaultTextThemeColor('light');
+  if(!_nmVisible) syncHiddenTextColors();
 }
 
 function resetAllTxtColor(){
   Object.keys(txtColorMap).forEach(k=>delete txtColorMap[k]);
+  Object.keys(txtThemeColorMap).forEach(k=>delete txtThemeColorMap[k]);
   document.querySelectorAll('.msg .txt').forEach(txt=>{ txt.style.color=''; });
 }
 
@@ -1067,6 +1255,9 @@ function toggleTheme(){
   isDark = !isDark;
   document.documentElement.setAttribute('data-theme', isDark ? '' : 'light');
   document.getElementById('theme-label').textContent = isDark ? '淺色' : '深色';
+  syncCharacterNameColors();
+  syncHiddenTextColors();
+  renderFmtColorSuggestions();
 }
 
 // ── 工具函式 ──
@@ -1229,9 +1420,14 @@ document.getElementById('drop-zone').addEventListener('drop', e=>{ e.preventDefa
 function deleteChar(name){
   const hasMsg = !!document.querySelector(`.msg[data-name="${CSS.escape(name)}"]`);
   if(hasMsg){ alert('此角色有對話記錄，無法刪除。\n請先刪除所有相關對話再試。'); return; }
-  if(!confirm(`確定刪除角色「${name}」？`)) return;
-  delete charData[name];
-  openCharManager();
+  openConfirmModal({
+    title:'刪除角色',
+    message:`確定刪除角色「${name}」？`,
+    onConfirm(){
+      delete charData[name];
+      openCharManager();
+    }
+  });
 }
 
 
@@ -1325,6 +1521,63 @@ function getCharacterResolvedColor(name){
   const cd = charData[name] || {};
   return cd.color || document.querySelector(`.msg[data-name="${CSS.escape(name)}"]`)?.dataset.color || '#888888';
 }
+function getThemeMode(){
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+function ensureCharacterThemeColors(name){
+  const base = getCharacterResolvedColor(name);
+  charThemeColorMap[name] = charThemeColorMap[name] || {};
+  if(!charThemeColorMap[name].dark) charThemeColorMap[name].dark = base;
+  if(!charThemeColorMap[name].light) charThemeColorMap[name].light = base;
+}
+function getCharacterThemeColor(name, mode){
+  ensureCharacterThemeColors(name);
+  return charThemeColorMap[name][mode] || getCharacterResolvedColor(name);
+}
+function getDefaultTextThemeColor(mode){
+  return mode === 'light' ? '#2e3338' : '#dbdee1';
+}
+function ensureTextThemeColors(name){
+  const base = (name in txtColorMap) ? (txtColorMap[name] || '') : getCharacterResolvedColor(name);
+  txtThemeColorMap[name] = txtThemeColorMap[name] || {};
+  if(!('dark' in txtThemeColorMap[name])) txtThemeColorMap[name].dark = base || getDefaultTextThemeColor('dark');
+  if(!('light' in txtThemeColorMap[name])) txtThemeColorMap[name].light = base || getDefaultTextThemeColor('light');
+}
+function getTextThemeColor(name, mode){
+  ensureTextThemeColors(name);
+  return txtThemeColorMap[name][mode] || getDefaultTextThemeColor(mode);
+}
+function getTextThemeApplyValue(name, mode){
+  const value = getTextThemeColor(name, mode);
+  return value || getDefaultTextThemeColor(mode);
+}
+function syncCharacterNameColors(){
+  const mode = getThemeMode();
+  document.querySelectorAll('.msg').forEach(m=>{
+    const name = m.dataset.name || '';
+    ensureCharacterThemeColors(name);
+    const dark = getCharacterThemeColor(name,'dark');
+    const light = getCharacterThemeColor(name,'light');
+    m.dataset.nameColorDark = dark;
+    m.dataset.nameColorLight = light;
+    const nm = m.querySelector('.nm');
+    if(nm && !m.dataset.nameVariant){
+      nm.style.setProperty('--nm-dark', dark);
+      nm.style.setProperty('--nm-light', light);
+      nm.style.color = mode === 'light' ? light : dark;
+    }
+  });
+}
+function syncHiddenTextColors(){
+  if(_nmVisible) return;
+  const mode = getThemeMode();
+  document.querySelectorAll('.msg').forEach(msg=>{
+    const name = msg.dataset.name || '';
+    const txt = msg.querySelector('.txt');
+    if(!txt) return;
+    txt.style.color = getTextThemeColor(name, mode) || '';
+  });
+}
 function buildVariantRowsHtml(name, variants){
   if(!variants.length) return '';
   return variants.map((v,vi)=>`
@@ -1349,6 +1602,8 @@ function buildCharacterAvatarHtml(name, color, avSrc, isTransparentAvatar, avCli
 function buildCharacterRowHtml(name){
   const isAnon = !name || !name.trim();
   const color = getCharacterResolvedColor(name);
+  const darkNameColor = getCharacterThemeColor(name,'dark');
+  const lightNameColor = getCharacterThemeColor(name,'light');
   const avSrc = charData[name]?.avatar;
   const isTransparentAvatar = isTransparentAvatarValue(avSrc);
   const variants = charData[name]?.variants || [];
@@ -1360,7 +1615,6 @@ function buildCharacterRowHtml(name){
     <div class="char-row-top">
       ${avHtml}
       <input class="name-input" value="${esc(name)}" data-orig="${esc(name)}" placeholder="${isAnon ? '（空名稱旁白）' : ''}" onchange="applyCharName(this)" style="flex:1;min-width:80px">
-      <input type="color" title="名稱顏色" value="${color}" onchange="applyCharColor('${esc(name)}',this.value)" style="${MINI_COLOR_INPUT_STYLE}">
     </div>
     <div class="char-row-btns">
       <button class="mbtn" style="${CHAR_NEUTRAL_BTN_STYLE}" onclick="applyTransparentAvatar('${esc(name)}')">透明頭貼</button>
@@ -1370,19 +1624,36 @@ function buildCharacterRowHtml(name){
       ${!hasMsg ? `<button class="mbtn mbtn-danger" style="${CHAR_ACTION_BTN_STYLE}" onclick="deleteChar('${esc(name)}')">刪除角色</button>` : ''}
     </div>
     <div class="char-row-txtcolor" style="margin-top:8px;align-items:center">
-      <span style="font-size:12px;color:var(--sub);flex-shrink:0">隱藏名字時的內文顏色</span>
-      <input type="color" id="txtcol-${isAnon ? '__anon__' : esc(name)}" title="內文顏色"
-        value="${txtColorMap[name]!==undefined ? (txtColorMap[name]||'#dbdee1') : color}"
-        onchange="setTxtColorForChar('${esc(name)}',this.value)"
-        style="${MINI_COLOR_INPUT_STYLE}">
-      <button class="mbtn" style="${CHAR_SUB_BTN_STYLE}"
-        onclick="setTxtColorForChar('${esc(name)}','');document.getElementById('txtcol-'+(${isAnon}?'__anon__':'${esc(name)}')).value=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#dbdee1'">
-        CSS色
-      </button>
-      <button class="mbtn" style="${CHAR_SUB_BTN_STYLE}"
-        onclick="setTxtColorForChar('${esc(name)}','${color}');document.getElementById('txtcol-'+(${isAnon}?'__anon__':'${esc(name)}')).value='${color}'">
-        角色色
-      </button>
+      <span style="font-size:12px;color:var(--sub);flex-shrink:0">名字顏色</span>
+      <span style="font-size:12px;color:var(--sub);flex-shrink:0">深色模式</span>
+      <input type="color" title="深色模式名字顏色" value="${darkNameColor}" onchange="applyCharThemeColor('${esc(name)}','dark',this.value)" style="${MINI_COLOR_INPUT_STYLE}">
+      <span style="font-size:12px;color:var(--sub);flex-shrink:0">淺色模式</span>
+      <input type="color" title="淺色模式名字顏色" value="${lightNameColor}" onchange="applyCharThemeColor('${esc(name)}','light',this.value)" style="${MINI_COLOR_INPUT_STYLE}">
+    </div>
+    <div style="margin-top:8px">
+      <div class="char-row-txtcolor" style="align-items:center">
+        <span style="font-size:12px;color:var(--sub);flex-shrink:0">隱藏名字時的內文顏色</span>
+      </div>
+      <div class="char-row-txtcolor" style="margin-top:6px;align-items:center">
+        <span style="font-size:12px;color:var(--sub);flex-shrink:0">深色模式</span>
+        <input type="color" id="txtcol-dark-${isAnon ? '__anon__' : esc(name)}" title="深色模式內文顏色"
+          value="${getTextThemeApplyValue(name,'dark')}"
+          onchange="setTxtThemeColorForChar('${esc(name)}','dark',this.value)"
+          style="${MINI_COLOR_INPUT_STYLE}">
+        <span style="font-size:12px;color:var(--sub);flex-shrink:0">淺色模式</span>
+        <input type="color" id="txtcol-light-${isAnon ? '__anon__' : esc(name)}" title="淺色模式內文顏色"
+          value="${getTextThemeApplyValue(name,'light')}"
+          onchange="setTxtThemeColorForChar('${esc(name)}','light',this.value)"
+          style="${MINI_COLOR_INPUT_STYLE}">
+        <button class="mbtn" style="${CHAR_SUB_BTN_STYLE}"
+          onclick="resetTxtThemeColorForChar('${esc(name)}');openCharManager()">
+          CSS色
+        </button>
+        <button class="mbtn" style="${CHAR_SUB_BTN_STYLE}"
+          onclick="setTxtThemeColorForCharBoth('${esc(name)}','${color}');openCharManager()">
+          角色色
+        </button>
+      </div>
     </div>
     ${varHtml ? `<div style="padding-left:48px;margin-top:4px">${varHtml}</div>` : ''}
   </div>`;
@@ -1392,10 +1663,14 @@ function ensureDefaultTxtColors(names){
     if(!(n in txtColorMap)){
       txtColorMap[n] = getCharacterResolvedColor(n);
     }
+    ensureCharacterThemeColors(n);
+    ensureTextThemeColors(n);
   });
   if(!(('') in txtColorMap)){
     txtColorMap[''] = charData['']?.color || document.querySelector('.msg[data-name=""]')?.dataset.color || '#888888';
   }
+  ensureCharacterThemeColors('');
+  ensureTextThemeColors('');
 }
 
 // ── 角色管理 Modal ──
@@ -1410,6 +1685,9 @@ function openCharManager(){
 function applyCharColor(name, color){
   if(charData[name]) charData[name].color = color;
   else charData[name] = {color, avatar:null};
+  ensureCharacterThemeColors(name);
+  if(!charThemeColorMap[name].dark) charThemeColorMap[name].dark = color;
+  if(!charThemeColorMap[name].light) charThemeColorMap[name].light = color;
   // 更新所有該角色訊息的 data-color 和 .nm 顏色（無差分名字的則更新）
   document.querySelectorAll(`.msg[data-name="${CSS.escape(name)}"]`).forEach(m=>{
     if(!m.dataset.nameVariant) {
@@ -1423,6 +1701,14 @@ function applyCharColor(name, color){
       av.style.color = lumColor(color);
     }
   });
+  syncCharacterNameColors();
+}
+function applyCharThemeColor(name, mode, color){
+  ensureCharacterThemeColors(name);
+  charThemeColorMap[name][mode] = color;
+  syncCharacterNameColors();
+  renderFmtColorSuggestions();
+  openCharManager();
 }
 
 function applyCharName(input){
@@ -1494,11 +1780,13 @@ function openAddMsg(refMsg, mode){
   Object.keys(charData).forEach(n=>{ if(!allNames.includes(n)) allNames.push(n); });
   // 過濾空名稱，額外加一個「空名稱」選項
   const namedList = allNames.filter(n=>n.trim());
-  // 從 DOM 建立角色顏色 map（最可靠的來源）
+  // 從目前主題設定建立角色顏色 map，讓角色快選會跟著最新色票同步
   const nameColorMap = {};
-  document.querySelectorAll('.msg[data-name][data-color]').forEach(m=>{
-    const n=m.dataset.name, c=m.dataset.color;
-    if(n && c && !nameColorMap[n]) nameColorMap[n]=c;
+  const pickerThemeMode = getThemeMode();
+  namedList.forEach(n=>{
+    const themeColor = getCharacterThemeColor(n, pickerThemeMode);
+    const fallbackColor = charData[n]?.color || document.querySelector(`.msg[data-name="${CSS.escape(n)}"]`)?.dataset.color || '#888888';
+    nameColorMap[n] = themeColor || fallbackColor;
   });
   function hexToRgba(hex, alpha){
     // 支援 rgb() 格式（瀏覽器讀 style.color 時會回傳 rgb）
@@ -1584,23 +1872,32 @@ function textToHtml(text){
 }
 
 function deleteMsg(msgEl){
-  if(confirm('確定刪除這則對話？')){
-    msgEl.remove();
-    reindexMsgs();
-    rebuildChannelClusters();
-  }
+  openConfirmModal({
+    title:'刪除段落',
+    message:'確定刪除這則對話？',
+    onConfirm(){
+      msgEl.remove();
+      reindexMsgs();
+      rebuildChannelClusters();
+    }
+  });
 }
 
 
 // ── 差分管理 ──
 function promptAddVariant(name){
-  const label = prompt(`新差分名稱（例：笑顏、哭臉）：`);
-  if(label === null) return; // 取消
-  document.getElementById('modal-char').style.display='none';
-  currentTarget = {name, single:false, msgEl:null, varLabel: label||'差分'};
-  document.getElementById('modal-title').textContent = `上傳差分：${label||'差分'}（${name}）`;
-  resetCrop();
-  document.getElementById('modal').style.display='flex';
+  openTextPrompt({
+    title:'新增差分',
+    label:'新差分名稱（例：笑顏、哭臉）：',
+    value:'',
+    onConfirm(label){
+      document.getElementById('modal-char').style.display='none';
+      currentTarget = {name, single:false, msgEl:null, varLabel: label||'差分'};
+      document.getElementById('modal-title').textContent = `上傳差分：${label||'差分'}（${name}）`;
+      resetCrop();
+      document.getElementById('modal').style.display='flex';
+    }
+  });
 }
 
 function removeVariant(name, idx){
@@ -1817,6 +2114,8 @@ function reindexMsgs(){
 // 8. 複製訊息段落
 // ══════════════════════════════════════════════
 function copyMsg(msg){
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
   const clone = msg.cloneNode(true);
   // 移除操作按鈕
   clone.querySelector('.msg-actions')?.remove();
@@ -1830,6 +2129,7 @@ function copyMsg(msg){
   attachMsgHandlers(clone);
   reindexMsgs();
   rebuildChannelClusters();
+  window.scrollTo(scrollX, scrollY);
 }
 
 document.querySelectorAll('.msg').forEach(attachMsgHandlers);
@@ -1837,14 +2137,22 @@ document.querySelectorAll('.msg').forEach(attachMsgHandlers);
 // ── 格式工具列（選取文字時浮現） ──
 const fmtBar = document.getElementById('fmt-bar');
 const fmtColorPanel = document.getElementById('fmt-color-panel');
+const fmtLinkPanel = document.getElementById('fmt-link-panel');
 let fmtHideTimer = null;
 let _fmtColorRange = null;
+let _fmtLinkRange = null;
+let _fmtLinkEditTarget = null;
 function closeFmtColorPanel(){
   fmtColorPanel?.classList.remove('open');
+}
+function closeFmtLinkPanel(){
+  fmtLinkPanel?.classList.remove('open');
+  _fmtLinkEditTarget = null;
 }
 function hideFmtUi(){
   fmtBar.style.display='none';
   closeFmtColorPanel();
+  closeFmtLinkPanel();
 }
 function isRangeInsideTxt(range){
   if(!range) return false;
@@ -1921,6 +2229,44 @@ function positionFmtColorPanel(){
   fmtColorPanel.style.left = left + 'px';
   fmtColorPanel.style.top = top + 'px';
 }
+function positionFmtLinkPanel(){
+  if(!fmtLinkPanel?.classList.contains('open')) return;
+  const rect = fmtBar.getBoundingClientRect();
+  const panelW = fmtLinkPanel.offsetWidth || 360;
+  const panelH = fmtLinkPanel.offsetHeight || 76;
+  let left = rect.left;
+  let top = rect.bottom + 8;
+  if(left + panelW > window.innerWidth - 8) left = window.innerWidth - panelW - 8;
+  if(top + panelH > window.innerHeight - 8) top = window.innerHeight - panelH - 8;
+  if(top < 8) top = 8;
+  if(left < 8) left = 8;
+  fmtLinkPanel.style.left = left + 'px';
+  fmtLinkPanel.style.top = top + 'px';
+}
+function getSelectedParagraphsInRange(range, txt){
+  if(!range || !txt) return [];
+  return [...txt.querySelectorAll('p')].filter(p=>{
+    const pr = p.getBoundingClientRect(), rr = range.getBoundingClientRect();
+    return !(pr.bottom < rr.top || pr.top > rr.bottom);
+  });
+}
+function updateFmtAlignTitle(ps){
+  const btn = document.getElementById('fmt-center');
+  if(!btn) return;
+  if(!ps || !ps.length){
+    btn.title = '內文置中';
+    return;
+  }
+  const allPageCenter = ps.every(p=>p.classList.contains('page-center'));
+  const allInnerCenter = ps.every(p=>!p.classList.contains('page-center') && p.style.textAlign==='center');
+  if(allPageCenter){
+    btn.title = '取消置中';
+  }else if(allInnerCenter){
+    btn.title = '頁面置中';
+  }else{
+    btn.title = '內文置中';
+  }
+}
 function stripThemeTextColor(node){
   if(!node?.querySelectorAll) return;
   Array.from(node.querySelectorAll('.theme-text-color')).forEach(span=>{
@@ -1934,6 +2280,11 @@ function showFmtBar(){
     positionFmtColorPanel();
     return;
   }
+  if(fmtLinkPanel.classList.contains('open') && fmtLinkPanel.contains(document.activeElement)){
+    fmtBar.style.display='flex';
+    positionFmtLinkPanel();
+    return;
+  }
   const sel = window.getSelection();
   if(!sel || sel.isCollapsed || !sel.toString().trim()){
     hideFmtUi(); return;
@@ -1943,6 +2294,8 @@ function showFmtBar(){
     ? (range.commonAncestorContainer.nodeType===3 ? range.commonAncestorContainer.parentElement.closest('.txt') : range.commonAncestorContainer.closest?.('.txt'))
     : null;
   if(!inTxt){ hideFmtUi(); return; }
+  const ps = getSelectedParagraphsInRange(range, inTxt);
+  updateFmtAlignTitle(ps);
   const rect = range.getBoundingClientRect();
   fmtBar.style.display='flex';
   const _refNode = range.startContainer.nodeType===3
@@ -1957,17 +2310,21 @@ function showFmtBar(){
   fmtBar.style.left = leftPos + 'px';
   fmtBar.style.top = (topPos < 4 ? rect.bottom + 6 : topPos) + 'px';
   positionFmtColorPanel();
+  positionFmtLinkPanel();
 }
 document.addEventListener('mouseup', ()=>{ setTimeout(showFmtBar, 10); });
 document.addEventListener('touchend', ()=>{ setTimeout(showFmtBar, 100); });
 document.addEventListener('selectionchange', ()=>{ setTimeout(showFmtBar, 10); });
 document.addEventListener('mousedown', e=>{
-  if(!fmtBar.contains(e.target) && !fmtColorPanel.contains(e.target)) hideFmtUi();
+  if(!fmtBar.contains(e.target) && !fmtColorPanel.contains(e.target) && !fmtLinkPanel.contains(e.target)) hideFmtUi();
 });
 document.addEventListener('touchstart', e=>{
-  if(!fmtBar.contains(e.target) && !fmtColorPanel.contains(e.target)) hideFmtUi();
+  if(!fmtBar.contains(e.target) && !fmtColorPanel.contains(e.target) && !fmtLinkPanel.contains(e.target)) hideFmtUi();
 }, {passive:true});
-window.addEventListener('resize', ()=>{ if(fmtColorPanel.classList.contains('open')) positionFmtColorPanel(); });
+window.addEventListener('resize', ()=>{
+  if(fmtColorPanel.classList.contains('open')) positionFmtColorPanel();
+  if(fmtLinkPanel.classList.contains('open')) positionFmtLinkPanel();
+});
 
 function fmt(cmd){
   document.execCommand(cmd, false, null);
@@ -2032,20 +2389,41 @@ function openFmtColorPicker(){
   renderFmtColorSuggestions();
   fmtColorPanel.classList.add('open');
   positionFmtColorPanel();
+  setTimeout(renderFmtColorSuggestions, 0);
 }
 function renderFmtColorSuggestions(){
   const wrap = document.getElementById('fmt-color-suggest');
   if(!wrap) return;
-  const items = getCharacterColorSuggestions();
-  if(!items.length){
-    wrap.innerHTML = '';
-    wrap.style.display = 'none';
-    return;
+  let items = [];
+  try{
+    items = getCharacterColorSuggestions();
+  }catch(_err){
+    items = [];
   }
-  wrap.style.display = 'flex';
-  wrap.innerHTML = items.map(item=>
-    `<button type="button" class="fmt-swatch" title="${escHtml(item.name || '（空名稱旁白）')}" style="background:${item.color}" onclick="applyFmtSuggestedColor('${item.color}')"></button>`
-  ).join('');
+  const fixedItems = [
+    {name:'成功', color:'#2196f3'},
+    {name:'失敗', color:'#c40549'}
+  ];
+  const fallback = ['#8FB4E8','#E59AA6','#5CB3F0','#B799EA','#AAB8D6','#8DD1CB','#D8907D'];
+  const dynamicItems = items.length ? items : fallback.map((color, idx)=>({name:`建議色 ${idx+1}`, color}));
+  const finalItems = [...fixedItems, ...dynamicItems];
+  wrap.style.display = 'grid';
+  wrap.style.gridTemplateColumns = 'repeat(6, 18px)';
+  wrap.style.columnGap = '6px';
+  wrap.style.rowGap = '6px';
+  wrap.style.minHeight = '18px';
+  wrap.style.marginTop = '8px';
+  wrap.style.justifyContent = 'center';
+  wrap.replaceChildren();
+  finalItems.forEach(item=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fmt-swatch';
+    btn.title = item.name || '（空名稱旁白）';
+    btn.style.background = item.color;
+    btn.onclick = ()=>applyFmtSuggestedColor(item.color);
+    wrap.appendChild(btn);
+  });
 }
 function applyFmtSuggestedColor(color){
   const normalized = normalizeHexColor(color);
@@ -2061,6 +2439,30 @@ function restoreFmtColorSelection(){
   sel.addRange(range);
   return range;
 }
+function syncColoredLinkState(root=document){
+  if(!root) return;
+  const links = [];
+  if(root.matches?.('a')) links.push(root);
+  if(root.querySelectorAll) links.push(...root.querySelectorAll('a'));
+  links.forEach(link=>{
+    const colored = link.querySelector('.theme-text-color');
+    if(colored){
+      link.classList.add('link-colored');
+      link.style.textDecoration = 'none';
+      link.style.borderBottom = 'none';
+      const dark = colored.style.getPropertyValue('--sel-dark');
+      const light = colored.style.getPropertyValue('--sel-light');
+      if(dark) link.style.setProperty('--link-dark', dark); else link.style.removeProperty('--link-dark');
+      if(light) link.style.setProperty('--link-light', light); else link.style.removeProperty('--link-light');
+    }else{
+      link.classList.remove('link-colored');
+      link.style.removeProperty('text-decoration');
+      link.style.removeProperty('border-bottom');
+      link.style.removeProperty('--link-dark');
+      link.style.removeProperty('--link-light');
+    }
+  });
+}
 function tryUnwrapExactThemeSpan(range){
   const startEl = range.startContainer.nodeType===3 ? range.startContainer.parentElement : range.startContainer;
   const endEl = range.endContainer.nodeType===3 ? range.endContainer.parentElement : range.endContainer;
@@ -2074,6 +2476,7 @@ function tryUnwrapExactThemeSpan(range){
   while(themeSpan.firstChild) parent.insertBefore(themeSpan.firstChild, themeSpan);
   parent.insertBefore(endMarker, themeSpan);
   themeSpan.remove();
+  syncColoredLinkState(parent);
   const sel = window.getSelection();
   const newRange = document.createRange();
   newRange.setStartAfter(startMarker);
@@ -2099,6 +2502,7 @@ function fmtTextColor(hex){
   span.style.setProperty('--sel-light', lightColor);
   span.appendChild(frag);
   range.insertNode(span);
+  syncColoredLinkState((span.parentElement || document));
   const newRange = document.createRange();
   newRange.selectNodeContents(span);
   sel.removeAllRanges();
@@ -2131,6 +2535,8 @@ function resetFmtTextColor(){
   sel.addRange(newRange);
   startMarker.remove();
   endMarker.remove();
+  const scope = (newRange.commonAncestorContainer.nodeType===3 ? newRange.commonAncestorContainer.parentElement : newRange.commonAncestorContainer) || document;
+  syncColoredLinkState(scope);
   _fmtColorRange = newRange.cloneRange();
   closeFmtColorPanel();
   showFmtBar();
@@ -2145,13 +2551,23 @@ function fmtAlignToggle(){
     ? range.commonAncestorContainer.parentElement.closest('.txt')
     : range.commonAncestorContainer.closest?.('.txt');
   if(!txt) return;
-  const ps = [...txt.querySelectorAll('p')].filter(p=>{
-    const pr = p.getBoundingClientRect(), rr = range.getBoundingClientRect();
-    return !(pr.bottom < rr.top || pr.top > rr.bottom);
-  });
+  const ps = getSelectedParagraphsInRange(range, txt);
   if(!ps.length) return;
-  const allCenter = ps.every(p=>p.style.textAlign==='center');
-  ps.forEach(p=>{ p.style.textAlign = allCenter ? '' : 'center'; });
+  const allPageCenter = ps.every(p=>p.classList.contains('page-center'));
+  const allInnerCenter = ps.every(p=>!p.classList.contains('page-center') && p.style.textAlign==='center');
+  ps.forEach(p=>{
+    if(allPageCenter){
+      p.classList.remove('page-center');
+      if(p.style.textAlign==='center') p.style.textAlign = '';
+    }else if(allInnerCenter){
+      p.classList.add('page-center');
+      p.style.textAlign = 'center';
+    }else{
+      p.classList.remove('page-center');
+      p.style.textAlign = 'center';
+    }
+  });
+  updateFmtAlignTitle(ps);
   hideFmtUi();
 }
 
@@ -2187,14 +2603,51 @@ function fmtFontSize(delta){
 function fmtLink(){
   const sel = window.getSelection();
   if(!sel || sel.isCollapsed){ alert('請先選取要加連結的文字'); return; }
-  const url = prompt('輸入網址：', 'https://');
-  if(!url || url === 'https://') return;
+  _fmtLinkRange = sel.getRangeAt(0).cloneRange();
+  _fmtLinkEditTarget = null;
+  const input = document.getElementById('fmt-link-input');
+  if(input) input.value = 'https://';
+  closeFmtColorPanel();
+  fmtLinkPanel.classList.add('open');
+  positionFmtLinkPanel();
+  setTimeout(()=>input?.focus(), 0);
+}
+function restoreFmtLinkSelection(){
+  if(!_fmtLinkRange) return null;
+  const sel = window.getSelection();
+  const range = _fmtLinkRange.cloneRange();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  return range;
+}
+function applyFmtLink(){
+  const input = document.getElementById('fmt-link-input');
+  const raw = String(input?.value || '').trim();
+  if(!raw || raw === 'https://') return;
+  const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  if(_fmtLinkEditTarget){
+    _fmtLinkEditTarget.href = url;
+    _fmtLinkEditTarget.target = '_blank';
+    _fmtLinkEditTarget.rel = 'noopener';
+    syncColoredLinkState(_fmtLinkEditTarget.parentElement || _fmtLinkEditTarget);
+    hideLinkTooltip();
+    showLinkTooltip(_fmtLinkEditTarget);
+    closeFmtLinkPanel();
+    showFmtBar();
+    return;
+  }
+  const range = restoreFmtLinkSelection();
+  if(!range || !isRangeInsideTxt(range)) return;
   document.execCommand('createLink', false, url);
-  // 讓新建的連結在新分頁開啟
-  const range = sel.getRangeAt(0);
-  const el = range.commonAncestorContainer;
-  const a = el.nodeType===1 ? el.closest('a') : el.parentElement?.closest('a');
-  if(a){ a.target='_blank'; a.rel='noopener'; }
+  const sel = window.getSelection();
+  const el = sel?.rangeCount ? sel.getRangeAt(0).commonAncestorContainer : range.commonAncestorContainer;
+  const a = el.nodeType===1 ? el.closest?.('a') : el.parentElement?.closest?.('a');
+  if(a){
+    a.target='_blank';
+    a.rel='noopener';
+    syncColoredLinkState(a.parentElement || a);
+  }
+  closeFmtLinkPanel();
   hideFmtUi();
 }
 
@@ -2227,7 +2680,7 @@ function showLinkTooltip(a, e){
   tt.style.display = 'flex';
   // 定位：連結正下方
   const rect = a.getBoundingClientRect();
-  const ttW = 340, ttH = 36;
+  const ttW = Math.min(420, window.innerWidth - 16), ttH = 52;
   let left = Math.min(rect.left, window.innerWidth - ttW - 4);
   let top = rect.bottom + 6;
   if(top + ttH > window.innerHeight - 4) top = rect.top - ttH - 6;
@@ -2243,19 +2696,24 @@ function hideLinkTooltip(){
 
 function editLink(){
   if(!_linkTarget) return;
-  const oldUrl = _linkTarget.getAttribute('href') || 'https://';
-  const newUrl = prompt('編輯網址：', oldUrl);
-  if(!newUrl || newUrl === oldUrl){ hideLinkTooltip(); return; }
-  _linkTarget.href = newUrl;
-  document.getElementById('link-tooltip-url').textContent = newUrl;
-  document.getElementById('link-tooltip-open').href = newUrl;
+  _fmtLinkEditTarget = _linkTarget;
+  const input = document.getElementById('fmt-link-input');
+  if(input) input.value = _linkTarget.getAttribute('href') || 'https://';
+  hideLinkTooltip();
+  closeFmtColorPanel();
+  fmtBar.style.display = 'flex';
+  positionFmtLinkPanel();
+  fmtLinkPanel.classList.add('open');
+  positionFmtLinkPanel();
+  setTimeout(()=>input?.focus(), 0);
 }
-
 function removeLink(){
   if(!_linkTarget) return;
-  // 把 <a> 換成純文字節點
-  const text = document.createTextNode(_linkTarget.textContent);
-  _linkTarget.parentNode.replaceChild(text, _linkTarget);
+  const parent = _linkTarget.parentNode;
+  if(!parent) return;
+  while(_linkTarget.firstChild) parent.insertBefore(_linkTarget.firstChild, _linkTarget);
+  _linkTarget.remove();
+  syncColoredLinkState(parent);
   hideLinkTooltip();
 }
 
@@ -2324,14 +2782,15 @@ function resizeAvatar(msg){
   const av=msg.querySelector('.av');
   const hdr=msg.querySelector('.hdr');
   const txt=msg.querySelector('.txt');
-  if(!av||!hdr||!txt) return;
+  if(!av||!hdr||!txt){ msg?.style?.setProperty('--page-center-shift','54px'); return; }
   const firstP=txt.querySelector('p')||txt.firstElementChild;
-  if(!firstP) return;
+  if(!firstP){ msg.style.setProperty('--page-center-shift','54px'); return; }
   const hdrH=hdr.getBoundingClientRect().height;
   const style=window.getComputedStyle(firstP);
   const lineH=parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.6;
   const total=Math.round(hdrH+3+lineH);
   av.style.height=total+'px'; av.style.width=total+'px'; av.style.borderRadius='50%';
+  msg.style.setProperty('--page-center-shift', (total + 14) + 'px');
 }
 function resizeAvatars(){ document.querySelectorAll('.msg').forEach(resizeAvatar); }
 document.addEventListener('DOMContentLoaded', resizeAvatars);
@@ -2532,6 +2991,8 @@ function buildReadOnlyEditorMeta(title){
     })),
     charData: charMeta,
     txtColorMap: Object.fromEntries(Object.entries(txtColorMap).filter(([name])=>visibleNames.has(name))),
+    txtThemeColorMap: Object.fromEntries(Object.entries(txtThemeColorMap).filter(([name])=>visibleNames.has(name))),
+    charThemeColorMap: Object.fromEntries(Object.entries(charThemeColorMap).filter(([name])=>visibleNames.has(name))),
     channelColorMap: nextChannelColorMap,
     channelGroupModeMap: nextChannelGroupModeMap,
     channelLabelMap: nextChannelLabelMap,
@@ -2585,7 +3046,7 @@ function buildReadOnlyPreviewConfig(previewMode, isDark){
     sun,
     moon,
     themeBtn: isDark ? sun+'淺色' : moon+'深色',
-    previewBtnHtml: previewMode ? `<button class="tbtn" onclick="_pvClose()">返回編輯器</button><button class="tbtn" style="background:#5865f2;color:#fff" onclick="_pvExport()">確認輸出 HTML</button>` : '',
+    previewBtnHtml: previewMode ? `<button class="tbtn" onclick="_pvClose()">返回編輯器</button><button class="tbtn" style="background:#5865f2;color:#fff;white-space:nowrap;display:inline-flex;align-items:center;gap:6px" onclick="_pvExport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" style="flex-shrink:0"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>確認輸出閱覽版</span></button>` : '',
     previewCss: previewMode ? `
 .nmrow:not(.nmrow-hidden){display:flex;align-items:center;gap:8px}
 .nmrow.nmrow-hidden{display:none}
@@ -2601,7 +3062,7 @@ function _pvEdit(idx){window.parent.postMessage({type:'trpg-preview-edit',idx:id
   };
 }
 function buildReadOnlyViewMsgRow(el, ctx){
-  const {showAv,showNm,previewMode,msgMeta} = ctx;
+  const {showAv,showNm,previewMode,msgMeta,isDark} = ctx;
   const idx = el.dataset.idx;
   const channel = normalizeChannelLabel(el.dataset.channel||'');
   if(isChannelHidden(channel)) return '';
@@ -2609,6 +3070,9 @@ function buildReadOnlyViewMsgRow(el, ctx){
   const rawName = nmEl ? nmEl.textContent : (el.dataset.name||'');
   const name = String(rawName).replace(/[\s\u3000]+/g,'') ? rawName : '';
   const color = el.dataset.color||'#888888';
+  const nameDark = el.dataset.nameColorDark || color;
+  const nameLight = el.dataset.nameColorLight || nameDark;
+  const nameColor = isDark ? nameDark : nameLight;
   const txtHtml = (el.querySelector('.txt')||{}).innerHTML||'';
   const info = msgMeta.get(el);
   const s = info ? info.size : '40px';
@@ -2620,16 +3084,17 @@ function buildReadOnlyViewMsgRow(el, ctx){
         : `<div class="avc avt" style="width:${s};height:${s};background:${info?.bg||color};color:${info?.fc||'#fff'}">${escHtml(info?.first||(name[0]||'?'))}</div>`)
     : '';
   const nmHtml = name
-    ? `<span class="nm" style="color:${color}">${escHtml(name)}</span>`
-    : `<span class="nm" style="color:${color}"></span>`;
+    ? `<span class="nm" style="--nm-dark:${nameDark};--nm-light:${nameLight};color:${nameColor}">${escHtml(name)}</span>`
+    : `<span class="nm" style="--nm-dark:${nameDark};--nm-light:${nameLight};color:${nameColor}"></span>`;
   const tocAnc = idx ? ` data-toc-anchor="msg-${idx}"` : '';
   const rowClass = `${showAv ? 'msg-row' : 'msg-row msg-row-noav'}${name ? '' : ' is-unnamed'}`;
+  const centerShift = showAv ? ((parseFloat(s) || 40) + 14) : 0;
   const nmRowClass = showNm ? 'nmrow' : 'nmrow nmrow-hidden';
   const txtEl = el.querySelector('.txt');
   const appliedColor = txtEl ? txtEl.style.color : '';
   const txtStyle = appliedColor ? `color:${appliedColor};` : '';
   const editBtn = previewMode && idx ? `<button class="pv-edit" onclick="_pvEdit('${escHtml(idx)}')">返回編輯</button>` : '';
-  return `<div class="${rowClass}" data-char="${escHtml(name)}" data-channel="${escHtml(channel)}"${tocAnc}>${avEl ? `<div class="avcol">${avEl}</div>` : ''}<div class="bodycol"><div class="${nmRowClass}">${nmHtml}${editBtn}</div><div class="txta" style="${txtStyle}">${txtHtml}</div></div></div>\n`;
+  return `<div class="${rowClass}" data-char="${escHtml(name)}" data-channel="${escHtml(channel)}"${tocAnc} style="--page-center-shift:${centerShift}px">${avEl ? `<div class="avcol">${avEl}</div>` : ''}<div class="bodycol"><div class="${nmRowClass}">${nmHtml}${editBtn}</div><div class="txta" style="${txtStyle}">${txtHtml}</div></div></div>\n`;
 }
 function buildReadOnlyFlowContent(flowEls, ctx){
   let combinedRows = '';
@@ -2714,9 +3179,9 @@ function buildReadOnlyHtml(previewMode=false){
   // ── 4. 組裝閱覽版 HTML ──
   const {tocBtnHtml,tocPanelHtml,tocJs,items:tocExportItems} = buildTocExport(isDark);
   const tocPanelCss=tocExportItems&&tocExportItems.length?`
-#toc-panel{position:fixed;right:0;top:50%;transform:translateY(-50%);width:10px;height:auto;max-height:80vh;background:var(--modal-border);border-radius:6px 0 0 6px;z-index:200;display:flex;flex-direction:row;overflow:hidden;transition:width .22s cubic-bezier(.4,0,.2,1),background .15s;cursor:pointer}
-#toc-panel:hover,#toc-panel.toc-expanded{width:230px;background:var(--topbar);border:1px solid var(--border);border-right:none;box-shadow:-4px 0 20px rgba(0,0,0,.3);cursor:default;border-radius:10px 0 0 10px}
-#toc-inner{opacity:0;width:210px;min-width:210px;display:flex;flex-direction:column;transition:opacity .18s .06s;pointer-events:none;overflow:hidden}
+#toc-panel{position:fixed;right:0;top:50%;transform:translateY(-50%);width:10px;height:auto;max-height:80vh;background:var(--modal-border);border-radius:6px 0 0 6px;z-index:200;display:flex;flex-direction:row;overflow:hidden;transition:width .22s cubic-bezier(.4,0,.2,1),background .15s;cursor:pointer;--toc-panel-w:230px}
+#toc-panel:hover,#toc-panel.toc-expanded{width:var(--toc-panel-w,230px);background:var(--topbar);border:1px solid var(--border);border-right:none;box-shadow:-4px 0 20px rgba(0,0,0,.3);cursor:default;border-radius:10px 0 0 10px}
+#toc-inner{opacity:0;width:var(--toc-panel-w,230px);min-width:var(--toc-panel-w,230px);display:flex;flex-direction:column;transition:opacity .18s .06s;pointer-events:none;overflow:hidden}
 #toc-panel:hover #toc-inner,#toc-panel.toc-expanded #toc-inner{opacity:1;pointer-events:auto}
 #toc-hdr{padding:10px 14px 8px;font-size:12px;font-weight:500;color:var(--sub);border-bottom:1px solid var(--border);letter-spacing:.05em;text-transform:uppercase;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
 #toc-actions{display:flex;align-items:center;gap:6px}
@@ -2733,7 +3198,7 @@ function buildReadOnlyHtml(previewMode=false){
   const scriptClose='<'+'/script>';
 
   const flowEls = Array.from(document.getElementById('wrap').children).filter(el=>el.id!=='topbar' && el.id!=='fmt-bar');
-  const ctx = {showAv,showNm,previewMode,msgMeta,useTxtColor};
+  const ctx = {showAv,showNm,previewMode,msgMeta,useTxtColor,isDark};
   const combinedRows = buildReadOnlyFlowContent(flowEls, ctx);
 
   const out=`<!DOCTYPE html>
@@ -2774,12 +3239,18 @@ body.nm-hidden-view .channel-cluster-vw .msg-row-noav{padding-left:32px}
 .msg-row.is-unnamed.unnamed-after-cluster .txta{padding-top:28px}
 .msg-row.is-unnamed.unnamed-loose .txta{padding-bottom:28px}
 .txta p{margin:0;line-height:inherit;white-space:break-spaces}
+.txta p.page-center{display:block;width:calc(100% + var(--page-center-shift,54px));margin-left:calc(var(--page-center-shift,54px) * -1);text-align:center!important}
+.msg-row-noav .txta p.page-center{width:100%;margin-left:0}
 .ws-only{display:inline-block;min-width:1ch;white-space:break-spaces}
 .theme-text-color{color:var(--sel-dark)!important}
 [data-theme=light] .theme-text-color{color:var(--sel-light)!important}
 .txta p:empty,.txta p>br:only-child{min-height:1.6em}
-.txta a{color:inherit;text-decoration:underline;text-underline-offset:2px;opacity:.85}
+.txta a{color:inherit;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:2px;opacity:.85}
+.txta a.link-colored{text-decoration:none!important}
+.txta a.link-colored .theme-text-color{display:inline-block;text-decoration:none!important;border-bottom:1px solid currentColor;padding-bottom:1px;line-height:inherit}
 .txta a:hover{opacity:1}
+[data-theme="light"] .txta a{color:#8f96a3!important}
+[data-theme="light"] .txta a.link-colored .theme-text-color{color:var(--sel-light)!important}
 .vw-divider{padding:8px 36px}.vw-divider hr{height:0;border:0;border-top:1px solid var(--divider)!important;background:none;color:var(--divider);opacity:1}
 @media (max-width: 768px){
   #topbar{padding:10px 12px;gap:8px}
@@ -2804,8 +3275,8 @@ ${previewCss}${avCss}${tocPanelCss}</style>
 <div id="wrap">
 <div id="topbar">
   <h1>${escHtml(title)}</h1>
-  ${tocBtnHtml}
   <button class="tbtn" onclick="_t()" id="tth">${themeBtn}</button>
+  ${tocBtnHtml}
   ${previewBtnHtml}
 </div>
 ${combinedRows}
@@ -3069,10 +3540,18 @@ let tocDragIdx = null;
 
 
 function tocClearAll(){
-  if(tocItems.length === 0){ alert('目錄目前沒有任何項目。'); return; }
-  if(!confirm('確定清除所有目錄項目？此操作無法復原。')) return;
-  tocItems.length = 0;
-  renderToc();
+  if(tocItems.length === 0){
+    openInfoModal({title:'清除目錄', message:'目錄目前沒有任何條目。'});
+    return;
+  }
+  openConfirmModal({
+    title:'清除目錄',
+    message:'確定清除所有目錄條目？此操作無法復原。',
+    onConfirm(){
+      tocItems.length = 0;
+      renderToc();
+    }
+  });
 }
 
 function toggleToc(){
@@ -3086,6 +3565,30 @@ function toggleToc(){
   const pin = document.getElementById('toc-close');
   if(pin) pin.style.color = pinned ? 'var(--text)' : 'var(--sub)';
 }
+function updateTocPanelWidth(){
+  const panel = document.getElementById('toc-panel');
+  const list = document.getElementById('toc-list');
+  if(!panel || !list) return;
+  const minW = 177;
+  const maxW = 230;
+  const items = Array.from(list.querySelectorAll('.toc-item'));
+  if(!items.length){
+    panel.style.setProperty('--toc-panel-w', maxW + 'px');
+    return;
+  }
+  let widest = 0;
+  items.forEach(item=>{
+    const label = item.querySelector('.toc-label');
+    const drag = item.querySelector('.toc-drag');
+    const del = item.querySelector('.toc-del');
+    const labelW = label ? Math.ceil(label.scrollWidth || label.getBoundingClientRect().width || 0) : 0;
+    const dragW = drag ? Math.ceil(drag.getBoundingClientRect().width || 0) : 0;
+    const delW = del ? Math.ceil(del.getBoundingClientRect().width || 0) : 0;
+    widest = Math.max(widest, labelW + dragW + delW + 34);
+  });
+  const desired = Math.max(minW, Math.min(maxW, widest));
+  panel.style.setProperty('--toc-panel-w', desired + 'px');
+}
 
 function renderToc(){
   const list = document.getElementById('toc-list');
@@ -3097,7 +3600,7 @@ function renderToc(){
     div.draggable = true;
     div.dataset.tocIdx = i;
     div.innerHTML = `<span class="toc-drag">⠿</span><span class="toc-label" contenteditable="true" spellcheck="false">${item.label.replace(/</g,'&lt;')}</span><button class="toc-del" onclick="tocDelete(${i})">×</button>`;
-    div.querySelector('.toc-label').addEventListener('blur', e => { item.label = e.target.textContent; });
+    div.querySelector('.toc-label').addEventListener('blur', e => { item.label = e.target.textContent; updateTocPanelWidth(); });
     div.addEventListener('click', e => {
       if(e.target.classList.contains('toc-label')||e.target.classList.contains('toc-del')||e.target.classList.contains('toc-drag')) return;
       tocJump(item);
@@ -3116,6 +3619,7 @@ function renderToc(){
     div.addEventListener('dragend', () => { div.style.opacity=''; tocDragIdx=null; });
     list.appendChild(div);
   });
+  updateTocPanelWidth();
 }
 
 function tocJump(item){
@@ -3223,9 +3727,12 @@ function tocScan(){
 
   if(found.length === 0){
     if(strictTotal > 0){
-      alert('所有符合條件的場景段落已全部加入目錄。');
+      openInfoModal({title:'自動偵測目錄', message:'所有符合條件的場景段落已全部加入目錄。'});
     } else {
-      alert('未偵測到場景段落。\n偵測條件：角色名稱含 KP、GM、守密、筆者，或為空名稱，\n且內文開頭為特殊符號或含日期／星期格式。');
+      openInfoModal({
+        title:'自動偵測目錄',
+        message:'未偵測到場景段落。\n偵測條件：角色名稱含 KP、GM、守密、筆者，或為空名稱，\n且內文開頭為特殊符號或含日期／星期格式。'
+      });
     }
     return;
   }
@@ -3241,11 +3748,20 @@ function tocAddManual(){
     const node = sel.getRangeAt(0).startContainer;
     msgEl = node.nodeType===3 ? node.parentElement.closest('.msg') : node.closest?.('.msg');
   }
-  const label = prompt('目錄條目名稱：', msgEl ? (msgEl.querySelector('.nm')?.textContent||'段落') : '新段落');
-  if(label===null) return;
-  tocItems.push({msgEl: msgEl||null, label: label.trim()||'段落'});
-  renderToc();
-  document.body.classList.add('toc-open');
+  const previewName = msgEl ? ((msgEl.querySelector('.nm')?.textContent || '').trim() || '（無名稱）') : '';
+  const previewBody = msgEl ? ((msgEl.querySelector('.txt')?.innerText || '').trim()) : '';
+  openTextPrompt({
+    title:'新增目錄',
+    label:'目錄條目名稱：',
+    value: msgEl ? (msgEl.querySelector('.nm')?.textContent||'段落') : '新段落',
+    previewName,
+    previewBody,
+    onConfirm(label){
+      tocItems.push({msgEl: msgEl||null, label: label.trim()||'段落'});
+      renderToc();
+      document.body.classList.add('toc-open');
+    }
+  });
 }
 
 function buildTocExport(){
@@ -3262,12 +3778,14 @@ function buildTocExport(){
   const tocJs = `function _tocPanel(){return document.getElementById('toc-panel');}
 function _tocPinBtn(){return document.getElementById('toc-pin-btn');}
 function _tocOpenBtn(){return document.getElementById('toc-open-btn');}
+function _tocFitWidth(){var p=_tocPanel();if(!p)return;var list=p.querySelector('#toc-list');if(!list)return;var items=[].slice.call(list.querySelectorAll('.toc-item'));var minW=177,maxW=230;if(!items.length){p.style.setProperty('--toc-panel-w',maxW+'px');return;}var widest=0;items.forEach(function(item){var label=item.querySelector('.toc-label');var drag=item.querySelector('.toc-drag');var del=item.querySelector('.toc-del');var labelW=label?Math.ceil(label.scrollWidth||label.getBoundingClientRect().width||0):0;var dragW=drag?Math.ceil(drag.getBoundingClientRect().width||0):0;var delW=del?Math.ceil(del.getBoundingClientRect().width||0):0;widest=Math.max(widest,labelW+dragW+delW+34);});var desired=Math.max(minW,Math.min(maxW,widest));p.style.setProperty('--toc-panel-w',desired+'px');}
 function _syncTocPin(){var p=_tocPanel(),b=_tocPinBtn(),ob=_tocOpenBtn();if(!p||!b)return;var expanded=p.classList.contains('toc-expanded');b.style.opacity=expanded?'1':'.65';b.title=expanded?'取消釘選目錄':'釘選目錄';if(ob){ob.style.opacity=expanded?'1':'';ob.style.background=expanded?'rgba(128,128,128,.28)':'';}}
 function tocGo(id){if(!id)return;var el=document.querySelector('[data-toc-anchor="'+id+'"]');if(!el)return;var topbar=document.getElementById('topbar');var topbarH=topbar?topbar.getBoundingClientRect().height:0;var extraGap=10;var targetTop=window.scrollY+el.getBoundingClientRect().top-topbarH-extraGap;window.scrollTo({top:Math.max(0,targetTop),behavior:'smooth'});}
 function tocOpen(){var p=_tocPanel();if(!p)return;p.classList.add('toc-expanded');_syncTocPin();}
 function tocMaybeClose(force){var p=_tocPanel();if(!p)return;if(force)p.classList.remove('toc-expanded');_syncTocPin();}
 function tocToggle(){var p=_tocPanel();if(!p)return;p.classList.toggle('toc-expanded');_syncTocPin();}
-function tocPinToggle(){tocToggle();}`;
+function tocPinToggle(){tocToggle();}
+window.addEventListener('load',_tocFitWidth);`;
   return {tocBtnHtml, tocPanelHtml, tocJs, items};
 }
 
@@ -3399,8 +3917,13 @@ function parseViewFormat(doc,rows,filename){
     const color = _hexMatch ? _hexMatch[1]
       : _rgbMatch ? '#'+[_rgbMatch[1],_rgbMatch[2],_rgbMatch[3]].map(x=>parseInt(x).toString(16).padStart(2,'0')).join('')
       : '#888888';
+    const _nmStyle = nmEl.getAttribute('style') || '';
+    const _darkMatch = _nmStyle.match(/--nm-dark:\s*(#[0-9a-fA-F]{3,8})/);
+    const _lightMatch = _nmStyle.match(/--nm-light:\s*(#[0-9a-fA-F]{3,8})/);
+    const nameColorDark = normalizeHexColor(row.dataset.nameColorDark || nmEl.dataset.nameColorDark || (_darkMatch ? _darkMatch[1] : '') || color) || color;
+    const nameColorLight = normalizeHexColor(row.dataset.nameColorLight || nmEl.dataset.nameColorLight || (_lightMatch ? _lightMatch[1] : '') || nameColorDark) || nameColorDark;
     const txtHtml=txtEl.innerHTML;if(!txtHtml.trim())return;
-    if(!seen[name]){seen[name]=1;chars.push({name,color});}
+    if(!seen[name]){seen[name]=1;chars.push({name,color,dark:nameColorDark,light:nameColorLight});}
     const lum=h=>{const x=(h+'000000').replace(/^#/,'').slice(0,6);return 0.299*parseInt(x.slice(0,2),16)+0.587*parseInt(x.slice(2,4),16)+0.114*parseInt(x.slice(4,6),16);};
     const tc=lum(color)>160?'#1a1a1a':'#ffffff';
     parsedMsgs.push('<div class="msg" data-idx="'+idx+'" data-name="'+escAttr(name)+'" data-color="'+color+'" data-channel="'+escAttr(channel)+'"><div class="av-wrap"><div class="av" style="background:'+color+';color:'+tc+'">'+escAttr(name[0]||'?')+'</div></div><div class="body"><div class="hdr"><span class="nm" style="color:'+color+'">'+escAttr(name)+'</span></div><div class="txt" contenteditable="true" spellcheck="false">'+txtHtml+'</div></div></div>');
@@ -3442,6 +3965,8 @@ function resetImportedEditorState(){
   tocItems.length = 0;
   Object.keys(charData).forEach(k=>delete charData[k]);
   Object.keys(txtColorMap).forEach(k=>delete txtColorMap[k]);
+  Object.keys(charThemeColorMap).forEach(k=>delete charThemeColorMap[k]);
+  Object.keys(txtThemeColorMap).forEach(k=>delete txtThemeColorMap[k]);
   Object.keys(channelColorMap).forEach(k=>delete channelColorMap[k]);
   Object.keys(channelGroupModeMap).forEach(k=>delete channelGroupModeMap[k]);
   Object.keys(channelLabelMap).forEach(k=>delete channelLabelMap[k]);
@@ -3467,6 +3992,22 @@ function applyImportedEditorMeta(meta){
     });
   }
   Object.assign(txtColorMap, meta.txtColorMap && typeof meta.txtColorMap === 'object' ? meta.txtColorMap : {});
+  if(meta.txtThemeColorMap && typeof meta.txtThemeColorMap === 'object'){
+    Object.entries(meta.txtThemeColorMap).forEach(([name, data])=>{
+      txtThemeColorMap[name] = {
+        dark: data?.dark || getDefaultTextThemeColor('dark'),
+        light: data?.light || getDefaultTextThemeColor('light')
+      };
+    });
+  }
+  if(meta.charThemeColorMap && typeof meta.charThemeColorMap === 'object'){
+    Object.entries(meta.charThemeColorMap).forEach(([name, data])=>{
+      charThemeColorMap[name] = {
+        dark: data?.dark || getCharacterResolvedColor(name),
+        light: data?.light || getCharacterResolvedColor(name)
+      };
+    });
+  }
   Object.assign(channelColorMap, meta.channelColorMap && typeof meta.channelColorMap === 'object' ? meta.channelColorMap : {});
   Object.assign(channelGroupModeMap, meta.channelGroupModeMap && typeof meta.channelGroupModeMap === 'object' ? meta.channelGroupModeMap : {});
   Object.assign(channelLabelMap, meta.channelLabelMap && typeof meta.channelLabelMap === 'object' ? meta.channelLabelMap : {});
@@ -3499,13 +4040,21 @@ function enterEditor(data){
     wrap.insertBefore(frag,fmtBarEl?fmtBarEl.nextSibling:null);
   }
   if(data.chars&&data.chars.length){
-    data.chars.forEach(c=>{CHARS.push(c);charData[c.name]={color:c.color,avatar:null,variants:[]};});
+    data.chars.forEach(c=>{
+      CHARS.push(c);
+      charData[c.name]={color:c.color,avatar:null,variants:[]};
+      const dark = normalizeHexColor(c.dark || c.nameColorDark || '') || c.color;
+      const light = normalizeHexColor(c.light || c.nameColorLight || '') || dark;
+      charThemeColorMap[c.name] = {dark, light};
+    });
   }
   applyImportedEditorMeta(data.meta);
   wrap.querySelectorAll('.msg').forEach(attachMsgHandlers);
   wrap.querySelectorAll('.msg-divider').forEach(attachDividerHandlers);
   wrap.querySelectorAll('.msg-cg').forEach(attachCGHandlers);
   restoreImportedMsgAvatars(data.meta);
+  syncCharacterNameColors();
+  renderFmtColorSuggestions();
   resizeAvatars();
   reindexMsgs();
   if(tocItems.length){

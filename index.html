@@ -54,6 +54,9 @@ body{background:var(--bg);font-family:var(--font);min-height:100vh;color:var(--t
 .upload-disclaimer-mobile{display:none}
 .upload-disclaimer-line{display:inline;white-space:normal;overflow-wrap:anywhere}
 .upload-disclaimer-line.line-gap{margin-bottom:0}
+#autosave-status{font-size:11px;color:var(--sub);white-space:nowrap;opacity:.85}
+#autosave-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);background:var(--modal-bg);color:var(--text);border:1px solid var(--modal-border);border-radius:10px;padding:10px 16px;font-size:13px;font-family:var(--font);box-shadow:0 10px 24px rgba(0,0,0,.28);z-index:1300;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#autosave-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #btn-export{background:#5865f2;color:#fff}
 #btn-export:hover{background:#4752c4}
 .preview-jump{outline:2px solid #5865f2;outline-offset:-2px;border-radius:8px}
@@ -373,6 +376,7 @@ input[type=file]{display:none}
   #topbar h1{font-size:16px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;max-width:calc(100% - 58px);flex:1 1 0;padding-top:0}
   #topbar > .tbtn:not(#btn-mobile-menu),#topbar > .menu-wrap:not(#mobile-topbar-menu-wrap){display:none}
   #mobile-topbar-menu-wrap{display:block}
+  #autosave-status{display:none}
   #btn-mobile-menu{margin-left:auto}
   #toc-panel{right:-10px;top:50%;bottom:auto;transform:translateY(-50%);max-height:min(60vh,420px)}
   #toc-panel:hover:not(.toc-expanded){right:-10px;width:10px;background:var(--modal-border);border:none;box-shadow:none;cursor:pointer;border-radius:6px 0 0 6px}
@@ -425,13 +429,19 @@ input[type=file]{display:none}
 
 <!-- 頂列 -->
 <div id="topbar">
+  <button class="tbtn" id="btn-home" onclick="confirmGoHome()" title="返回首頁">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+    首頁
+  </button>
   <h1 id="page-title" title="點擊編輯標題" onclick="startTitleEdit(this)" onblur="finishTitleEdit(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">TRPG 團錄</h1>
+  <span id="autosave-status" title="編輯內容會自動暫存在這台裝置的瀏覽器中"></span>
   <div class="menu-wrap" id="mobile-topbar-menu-wrap">
     <button class="tbtn" id="btn-mobile-menu" onclick="toggleTopbarMenu('mobile-menu')" title="功能選單" aria-label="功能選單">
       <svg class="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
     </button>
     <div class="menu-panel" id="mobile-menu" onclick="event.stopPropagation()">
       <div class="mobile-menu-main">
+        <button class="menu-btn mobile-menu-item" type="button" onclick="closeTopbarMenus();confirmGoHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>首頁</span></button>
         <button class="menu-btn mobile-menu-item" type="button" onclick="mobileMenuToggleTheme()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><span id="mobile-theme-menu-label">淺色</span></button>
         <button class="menu-btn mobile-menu-item" type="button" onclick="mobileMenuToggleToc()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg><span>目錄</span></button>
         <button class="menu-btn mobile-menu-item" type="button" onclick="toggleMobileTopbarSection('mobile-display-section');renderHideMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>顯示</span></button>
@@ -1126,11 +1136,13 @@ function submitTextPrompt(){
   closeTextPrompt();
   if(fn) fn(value);
 }
-function openConfirmModal({title='請確認', message='', confirmText='確定', onConfirm}={}){
+function openConfirmModal({title='請確認', message='', confirmText='確定', danger=false, onConfirm}={}){
   _confirmResolver = typeof onConfirm === 'function' ? onConfirm : null;
   document.getElementById('confirm-title').textContent = title;
   document.getElementById('confirm-message').textContent = message;
-  document.getElementById('confirm-ok-btn').textContent = confirmText;
+  const okBtn = document.getElementById('confirm-ok-btn');
+  okBtn.textContent = confirmText;
+  okBtn.className = 'mbtn ' + (danger ? 'mbtn-danger' : 'mbtn-ok');
   const cancelBtn = document.getElementById('confirm-cancel-btn');
   if(cancelBtn) cancelBtn.style.display = '';
   document.getElementById('modal-confirm').style.display = 'flex';
@@ -1146,6 +1158,7 @@ function openInfoModal({title='此頁面說明', message='', confirmText='確定
 }
 function closeConfirmModal(){
   document.getElementById('modal-confirm').style.display = 'none';
+  document.getElementById('confirm-ok-btn').className = 'mbtn mbtn-ok';
   const cancelBtn = document.getElementById('confirm-cancel-btn');
   if(cancelBtn) cancelBtn.style.display = '';
   _confirmResolver = null;
@@ -3060,21 +3073,29 @@ function restoreImportedMsgAvatars(meta){
     applyAvatarModeToMsg(msg, cd.avatar || null, false);
   });
 }
-function getVisibleExportNodes(){
+function getVisibleExportNodes(opts={}){
   const wrap = document.getElementById('wrap');
   if(!wrap) return [];
   const topbar = document.getElementById('topbar');
   const fmtBar = document.getElementById('fmt-bar');
-  return Array.from(wrap.children).filter(el=>el!==topbar && el!==fmtBar && el.style.display!=='none');
+  return Array.from(wrap.children).filter(el=>el!==topbar && el!==fmtBar && (opts.includeHidden || el.style.display!=='none'));
 }
-function serializeEditorFlowHtml(){
+function serializeEditorFlowHtml(opts={}){
   const clone = document.createElement('div');
-  getVisibleExportNodes().forEach(node=>clone.appendChild(node.cloneNode(true)));
+  getVisibleExportNodes(opts).forEach(node=>clone.appendChild(node.cloneNode(true)));
   unwrapChannelClusters(clone);
   clone.querySelector('#topbar')?.remove();
   clone.querySelector('#fmt-bar')?.remove();
   clone.querySelectorAll('.msg-actions,.av-btn').forEach(el=>el.remove());
   clone.querySelectorAll('[data-divider-ready]').forEach(el=>el.removeAttribute('data-divider-ready'));
+  if(opts.includeHidden){
+    // 自動暫存：移除暫時性的狀態，頻道隱藏狀態另外以 hiddenChannelMap 保存
+    clone.querySelectorAll('.msg').forEach(msg=>{ if(msg.style.display==='none') msg.style.display=''; });
+    clone.querySelectorAll('.msg-active,.dragging,.drag-over-top,.drag-over-bot,.preview-jump').forEach(el=>{
+      el.classList.remove('msg-active','dragging','drag-over-top','drag-over-bot','preview-jump');
+    });
+    clone.querySelectorAll('[contenteditable="true"]:not(.txt)').forEach(el=>el.setAttribute('contenteditable','false'));
+  }
   clone.querySelectorAll('.msg').forEach(msg=>{
     setCloneAvatarPlaceholder(msg);
     delete msg.dataset.avatarMode;
@@ -3082,10 +3103,12 @@ function serializeEditorFlowHtml(){
   });
   return Array.from(clone.children).map(el=>el.outerHTML).join('\n');
 }
-function buildReadOnlyEditorMeta(title){
+function buildReadOnlyEditorMeta(title, opts={}){
+  // opts.includeHidden：自動暫存用，包含隱藏頻道、無訊息的角色與手動頻道
+  const includeAll = !!opts.includeHidden;
   const visibleMsgs = [];
   const seenMsg = new Set();
-  getVisibleExportNodes().forEach(node=>{
+  getVisibleExportNodes(opts).forEach(node=>{
     if(node.classList.contains('channel-cluster')){
       node.querySelectorAll('.msg').forEach(msg=>{
         if(!seenMsg.has(msg)) { seenMsg.add(msg); visibleMsgs.push(msg); }
@@ -3104,6 +3127,11 @@ function buildReadOnlyEditorMeta(title){
   });
   const visibleNames = new Set(chars.map(c=>c.name));
   const visibleChannels = new Set(visibleMsgs.map(msg=>normalizeChannelLabel(msg.dataset.channel || '').toLowerCase()));
+  if(includeAll){
+    Object.keys(charData).forEach(name=>visibleNames.add(name));
+    channelOrder.forEach(key=>visibleChannels.add(normalizeChannelLabel(key).toLowerCase()));
+    [channelColorMap, channelGroupModeMap, channelLabelMap, channelDescMap, hiddenChannelMap].forEach(map=>Object.keys(map).forEach(key=>visibleChannels.add(key)));
+  }
   const charMeta = {};
   const avatarAssets = {};
   const avatarAssetIds = new Map();
@@ -3153,7 +3181,7 @@ function buildReadOnlyEditorMeta(title){
     version: 1,
     title,
     chars,
-    msgsHtml: serializeEditorFlowHtml(),
+    msgsHtml: serializeEditorFlowHtml(opts),
     avatarAssets,
     msgAvatarMap,
     tocItems: tocItems.map(item=>({
@@ -3168,7 +3196,7 @@ function buildReadOnlyEditorMeta(title){
     channelGroupModeMap: nextChannelGroupModeMap,
     channelLabelMap: nextChannelLabelMap,
     channelDescMap: nextChannelDescMap,
-    channelOrder: channelOrder.filter(key=>visibleChannels.has(key))
+    channelOrder: includeAll ? channelOrder.slice() : channelOrder.filter(key=>visibleChannels.has(key))
   };
 }
 function buildReadOnlyEditorMetaScript(title){
@@ -4353,11 +4381,70 @@ function parseCcfoliaFormat(doc,pMsgs,filename){
   });
   return{title,chars,msgsHtml:parsedMsgs.join('\n'),msgCount:parsedMsgs.length};
 }
+// 從沒有內嵌編輯資料的閱覽版 HTML 中找回頭貼：讀取 CSS class 的 background-image、<img> 或行內背景圖
+function collectViewAvatarClassMap(doc){
+  const map = {};
+  const re = /\.([A-Za-z_][\w-]*)\s*\{[^}]*?background-image\s*:\s*url\(\s*(['"]?)(data:image\/[^'")\s]+)\2\s*\)/g;
+  doc.querySelectorAll('style').forEach(st=>{
+    const css = st.textContent || '';
+    let m;
+    while((m = re.exec(css))) map[m[1]] = m[3];
+  });
+  return map;
+}
+function getViewRowAvatar(row, classMap){
+  const avc = row.querySelector('.avcol .avc, .avcol > div, .avc');
+  const img = row.querySelector('.avcol img, .avc img');
+  if(img && /^data:image\//.test(img.getAttribute('src')||'')) return {type:'src', src:img.getAttribute('src')};
+  if(!avc) return {type:'default'};
+  for(const cls of avc.classList){ if(classMap[cls]) return {type:'src', src:classMap[cls]}; }
+  const inlineBg = (avc.getAttribute('style')||'').match(/background-image\s*:\s*url\(\s*(['"]?)(data:image\/[^'")\s]+)\1\s*\)/);
+  if(inlineBg) return {type:'src', src:inlineBg[2]};
+  const st = avc.getAttribute('style')||'';
+  if(/background\s*:\s*transparent/i.test(st) && /(^|;)\s*color\s*:\s*transparent/i.test(st)) return {type:'transparent'};
+  return {type:'default'};
+}
+function buildMetaFromViewAvatars(rowAvatars){
+  // rowAvatars: [{idx, name, color, av:{type,src}}]
+  const avatarAssets = {}, assetIds = new Map(), charMeta = {}, msgAvatarMap = {};
+  const assetId = src=>{ if(!assetIds.has(src)){ const id='av'+(assetIds.size+1); assetIds.set(src,id); avatarAssets[id]=src; } return assetIds.get(src); };
+  const byName = new Map();
+  rowAvatars.forEach(r=>{ if(!byName.has(r.name)) byName.set(r.name, []); byName.get(r.name).push(r); });
+  let found = false;
+  byName.forEach((list, name)=>{
+    const counts = new Map();
+    list.forEach(r=>{ if(r.av.type==='src') counts.set(r.av.src, (counts.get(r.av.src)||0)+1); });
+    const transparentCount = list.filter(r=>r.av.type==='transparent').length;
+    const ranked = [...counts.entries()].sort((a,b)=>b[1]-a[1]).map(([src])=>src);
+    if(!ranked.length && !transparentCount) return;
+    found = true;
+    const mainSrc = ranked[0] || '';
+    const useTransparentDefault = transparentCount > (counts.get(mainSrc)||0);
+    const variantSrcs = useTransparentDefault ? ranked : ranked.slice(1);
+    charMeta[name] = {
+      color: list[0].color,
+      avatar: useTransparentDefault ? TRANSPARENT_AVATAR : null,
+      avatarId: !useTransparentDefault && mainSrc ? assetId(mainSrc) : '',
+      variants: variantSrcs.map((src,i)=>({label:'差分'+(i+1), assetId:assetId(src), dataURL:''}))
+    };
+    list.forEach(r=>{
+      if(r.av.type==='src'){
+        if(!useTransparentDefault && r.av.src===mainSrc) return;
+        msgAvatarMap[String(r.idx)] = {type:'variant', index:variantSrcs.indexOf(r.av.src)};
+      } else if(r.av.type==='transparent' && !useTransparentDefault){
+        msgAvatarMap[String(r.idx)] = {type:'transparent'};
+      }
+    });
+  });
+  return found ? {avatarAssets, charData:charMeta, msgAvatarMap} : null;
+}
 function parseViewFormat(doc,rows,filename){
   const embeddedMeta = parseEmbeddedEditorMeta(doc);
   if(embeddedMeta?.msgsHtml) return parseEmbeddedReadOnlyFormat(doc,filename,embeddedMeta);
   const title=(doc.querySelector('#topbar h1')||doc.querySelector('h1'))?.textContent?.trim()||filename.replace(/\.html?$/i,'');
   const chars=[],seen={},parsedMsgs=[];let idx=0;
+  const avatarClassMap = collectViewAvatarClassMap(doc);
+  const rowAvatars = [];
   rows.forEach(row=>{
     const nmEl=row.querySelector('.nm');const txtEl=row.querySelector('.txta,.txt-area');
     if(!nmEl||!txtEl)return;
@@ -4377,12 +4464,14 @@ function parseViewFormat(doc,rows,filename){
     const nameColorLight = normalizeHexColor(row.dataset.nameColorLight || nmEl.dataset.nameColorLight || (_lightMatch ? _lightMatch[1] : '') || nameColorDark) || nameColorDark;
     const txtHtml=txtEl.innerHTML;if(!txtHtml.trim())return;
     if(!seen[name]){seen[name]=1;chars.push({name,color,dark:nameColorDark,light:nameColorLight});}
+    rowAvatars.push({idx, name, color, av:getViewRowAvatar(row, avatarClassMap)});
     const lum=h=>{const x=(h+'000000').replace(/^#/,'').slice(0,6);return 0.299*parseInt(x.slice(0,2),16)+0.587*parseInt(x.slice(2,4),16)+0.114*parseInt(x.slice(4,6),16);};
     const tc=lum(color)>160?'#1a1a1a':'#ffffff';
     parsedMsgs.push('<div class="msg" data-idx="'+idx+'" data-name="'+escAttr(name)+'" data-color="'+color+'" data-channel="'+escAttr(channel)+'"><div class="av-wrap"><div class="av" style="background:'+color+';color:'+tc+'">'+escAttr(name[0]||'?')+'</div></div><div class="body"><div class="hdr"><span class="nm" style="color:'+color+'">'+escAttr(name)+'</span></div><div class="txt" contenteditable="true" spellcheck="false">'+txtHtml+'</div></div></div>');
     idx++;
   });
-  return{title,chars,msgsHtml:parsedMsgs.join('\n'),msgCount:parsedMsgs.length};
+  const meta = buildMetaFromViewAvatars(rowAvatars);
+  return{title,chars,msgsHtml:parsedMsgs.join('\n'),msgCount:parsedMsgs.length,meta};
 }
 function convertBrToParagraphs(html){
   function stripHtmlIndent(seg){
@@ -4466,6 +4555,7 @@ function applyImportedEditorMeta(meta){
   Object.assign(channelLabelMap, meta.channelLabelMap && typeof meta.channelLabelMap === 'object' ? meta.channelLabelMap : {});
   Object.assign(channelDescMap, meta.channelDescMap && typeof meta.channelDescMap === 'object' ? meta.channelDescMap : {});
   if(Array.isArray(meta.channelOrder)) channelOrder = meta.channelOrder.map(normalizeChannelLabel);
+  if(meta.hiddenChannelMap && typeof meta.hiddenChannelMap === 'object') Object.assign(hiddenChannelMap, meta.hiddenChannelMap);
   if(Array.isArray(meta.tocItems)){
     tocItems.length = 0;
     meta.tocItems.forEach(item=>{
@@ -4519,8 +4609,198 @@ function enterEditor(data){
   renderToc();
   rebuildChannelClusters();
   markSpeakerBreaksInEditor();
+  startAutosave();
 }
 
+// ══════════════════════════════════════════════
+// 自動暫存（IndexedDB，僅存在本機瀏覽器）
+// ══════════════════════════════════════════════
+const AUTOSAVE_DB = 'trpg-log-editor';
+const AUTOSAVE_STORE = 'drafts';
+const AUTOSAVE_KEY = 'current';
+const AUTOSAVE_DEBOUNCE_MS = 1000;
+const AUTOSAVE_INTERVAL_MS = 10000;
+let _autosaveEnabled = false;
+let _autosaveTimer = null;
+let _autosaveInterval = null;
+let _autosaveInflight = null;
+let _autosavePending = false;
+let _autosaveLastJson = '';
+let _autosaveErrorNotified = false;
+let _autosaveToastTimer = null;
+
+function openAutosaveDb(){
+  return new Promise((resolve, reject)=>{
+    if(!window.indexedDB){ reject(new Error('此瀏覽器不支援 IndexedDB')); return; }
+    const req = indexedDB.open(AUTOSAVE_DB, 1);
+    req.onupgradeneeded = ()=>{
+      if(!req.result.objectStoreNames.contains(AUTOSAVE_STORE)) req.result.createObjectStore(AUTOSAVE_STORE);
+    };
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error);
+    req.onblocked = ()=>reject(new Error('IndexedDB blocked'));
+  });
+}
+async function autosaveDb(mode, value){
+  const db = await openAutosaveDb();
+  try{
+    return await new Promise((resolve, reject)=>{
+      const tx = db.transaction(AUTOSAVE_STORE, mode === 'get' ? 'readonly' : 'readwrite');
+      const store = tx.objectStore(AUTOSAVE_STORE);
+      const req = mode === 'get' ? store.get(AUTOSAVE_KEY)
+        : mode === 'put' ? store.put(value, AUTOSAVE_KEY)
+        : store.delete(AUTOSAVE_KEY);
+      tx.oncomplete = ()=>resolve(req.result);
+      tx.onerror = ()=>reject(tx.error || req.error);
+      tx.onabort = ()=>reject(tx.error || req.error || new Error('transaction aborted'));
+    });
+  } finally {
+    db.close();
+  }
+}
+function formatAutosaveTime(ts){
+  const d = new Date(ts || Date.now());
+  const pad = n=>String(n).padStart(2,'0');
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  return (sameDay ? '' : `${d.getMonth()+1}/${d.getDate()} `) + `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function setAutosaveStatus(text){
+  const el = document.getElementById('autosave-status');
+  if(el) el.textContent = text || '';
+}
+function showAutosaveToast(text, ms=3200){
+  let el = document.getElementById('autosave-toast');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'autosave-toast';
+    el.setAttribute('role','status');
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(_autosaveToastTimer);
+  _autosaveToastTimer = setTimeout(()=>el.classList.remove('show'), ms);
+}
+function buildAutosaveSnapshotJson(){
+  const title = (document.getElementById('page-title')?.textContent || '').trim() || 'TRPG 團錄';
+  reindexMsgs(); // 確保 idx 連續，還原時目錄與頭貼差分才能對應
+  const meta = buildReadOnlyEditorMeta(title, {includeHidden:true});
+  meta.hiddenChannelMap = Object.assign({}, hiddenChannelMap);
+  meta.view = {isDark, avVisible:_avVisible, nmVisible:_nmVisible};
+  return JSON.stringify(meta);
+}
+function saveAutosaveNow(){
+  if(!_autosaveEnabled) return Promise.resolve();
+  if(_autosaveInflight){ _autosavePending = true; return _autosaveInflight; }
+  clearTimeout(_autosaveTimer);
+  let json;
+  try{
+    json = buildAutosaveSnapshotJson();
+  }catch(err){
+    console.warn('autosave snapshot failed', err);
+    return Promise.resolve();
+  }
+  if(json === _autosaveLastJson) return Promise.resolve();
+  const savedAt = Date.now();
+  _autosaveInflight = autosaveDb('put', {version:1, savedAt, json})
+    .then(()=>{
+      _autosaveLastJson = json;
+      _autosaveErrorNotified = false;
+      setAutosaveStatus('已自動暫存 ' + formatAutosaveTime(savedAt));
+    })
+    .catch(err=>{
+      console.warn('autosave failed', err);
+      setAutosaveStatus('自動暫存失敗');
+      if(!_autosaveErrorNotified){
+        _autosaveErrorNotified = true;
+        const quota = err && (err.name === 'QuotaExceededError' || /quota/i.test(String(err.message||'')));
+        showAutosaveToast(quota
+          ? '自動暫存失敗：瀏覽器儲存空間不足，請記得用「輸出預覽」手動下載備份'
+          : '自動暫存失敗（瀏覽器可能封鎖了本機儲存），請記得手動下載備份', 6000);
+      }
+    })
+    .finally(()=>{
+      _autosaveInflight = null;
+      if(_autosavePending){ _autosavePending = false; scheduleAutosave(); }
+    });
+  return _autosaveInflight;
+}
+function scheduleAutosave(delay=AUTOSAVE_DEBOUNCE_MS){
+  if(!_autosaveEnabled) return;
+  clearTimeout(_autosaveTimer);
+  _autosaveTimer = setTimeout(saveAutosaveNow, delay);
+}
+function startAutosave(){
+  _autosaveEnabled = true;
+  clearInterval(_autosaveInterval);
+  _autosaveInterval = setInterval(saveAutosaveNow, AUTOSAVE_INTERVAL_MS);
+  scheduleAutosave();
+}
+function stopAutosave(){
+  _autosaveEnabled = false;
+  clearTimeout(_autosaveTimer);
+  clearInterval(_autosaveInterval);
+}
+['input','change','click','keyup','paste','cut','drop','dragend','touchend'].forEach(type=>{
+  document.addEventListener(type, ()=>scheduleAutosave(), true);
+});
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'hidden') saveAutosaveNow(); });
+window.addEventListener('pagehide', ()=>{ saveAutosaveNow(); });
+
+async function restoreAutosaveIfAny(){
+  const uploadPage = document.getElementById('page-upload');
+  let rec = null;
+  try{ rec = await autosaveDb('get'); }catch(err){ console.warn('autosave read failed', err); }
+  let restored = false;
+  if(rec && typeof rec.json === 'string' && rec.json){
+    try{
+      const meta = JSON.parse(rec.json);
+      enterEditor({
+        title: meta.title || 'TRPG 團錄',
+        chars: getCharsFromMeta(meta),
+        msgsHtml: typeof meta.msgsHtml === 'string' ? meta.msgsHtml : '',
+        meta
+      });
+      const view = meta.view || {};
+      if(typeof view.isDark === 'boolean' && view.isDark !== isDark) applyEditorThemeState(view.isDark);
+      if(view.avVisible === false) setAvatarVisibility(false);
+      if(view.nmVisible === false) setNameVisibility(false);
+      _autosaveLastJson = rec.json;
+      setAutosaveStatus('已自動暫存 ' + formatAutosaveTime(rec.savedAt));
+      showAutosaveToast('已恢復上次的編輯進度（' + formatAutosaveTime(rec.savedAt) + ' 暫存）');
+      restored = true;
+    }catch(err){
+      console.error('autosave restore failed', err);
+      stopAutosave();
+      document.getElementById('page-editor').style.display = 'none';
+      uploadPage.style.display = 'flex';
+      setStatus('上次的暫存資料無法讀取，請重新上傳檔案', true);
+    }
+  }
+  if(!restored) uploadPage.style.visibility = '';
+}
+
+// ── 返回首頁 ──
+function confirmGoHome(){
+  closeTopbarMenus();
+  openConfirmModal({
+    title: '返回首頁',
+    message: '返回首頁後，目前的編輯進度（包含自動暫存）將會被清除，且無法復原。\n如需保留，請先用「輸出預覽」下載閱覽版 HTML，之後可再上傳該檔案繼續編輯。\n\n確定要返回首頁嗎？',
+    confirmText: '返回首頁',
+    danger: true,
+    onConfirm: goHome
+  });
+}
+async function goHome(){
+  stopAutosave();
+  try{ if(_autosaveInflight) await _autosaveInflight; }catch(e){}
+  try{ await autosaveDb('delete'); }catch(err){ console.warn('autosave clear failed', err); }
+  location.reload();
+}
+
+document.getElementById('page-upload').style.visibility = 'hidden';
+restoreAutosaveIfAny();
 </script>
 </body>
 </html>

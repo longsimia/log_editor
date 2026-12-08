@@ -5281,7 +5281,7 @@ async function parseCcfoliaJson(text, filename){
     const color = normalizeHexColor(m.color) || '#888888';
     let textHtml = escText(m.text).replace(/\r\n?/g,'\n').replace(/^\n+|\n+$/g,'').replace(/\n/g,'<br>');
     const roll = m.extend?.roll?.result;
-    if(roll) textHtml += (textHtml?'<br>':'') + escText(roll);
+    if(roll) textHtml += (textHtml ? ' ' : '') + escText(roll); // 擲骰指令與結果接成同一行，中間一個半形空格
     const cleaned=stripLeadingInlineChannelMarker(textHtml,channel);
     channel=cleaned.channel||channel;
     if(channel.toLowerCase()==='other') continue;
@@ -5440,7 +5440,7 @@ function parseCcfoliaArticleFormat(doc,articles,filename){
     let textHtml=txtEl.innerHTML.replace(/\r\n?/g,'\n').replace(/^\n+|\n+$/g,'').replace(/\n/g,'<br>');
     art.querySelectorAll('.roll-result').forEach(r=>{
       const rollHtml=r.innerHTML.trim();
-      if(rollHtml)textHtml+=(textHtml?'<br>':'')+rollHtml;
+      if(rollHtml)textHtml+=(textHtml?' ':'')+rollHtml; // 與指令接成同一行，中間一個半形空格
     });
     const cleaned=stripLeadingInlineChannelMarker(textHtml,channel);
     channel=cleaned.channel||channel;

@@ -94,7 +94,9 @@ body{background:var(--bg);font-family:var(--font);min-height:100vh;color:var(--t
 .av-hidden .msg .av-wrap{display:none}
 .av-hidden .msg .body{margin-left:0;padding-left:16px}
 .nm-hidden .msg .hdr{display:none}
-.nm-hidden .msg .txt{padding-top:2px}
+.nm-hidden .msg .av-wrap,.nm-hidden .msg .txt{margin-top:0}
+.nm-hidden:not(.av-hidden) .msg .body{align-self:center}
+.nm-hidden:not(.av-hidden) .msg .txt{margin-bottom:0}
 .nm-hidden .msg.speaker-break{padding-top:30px}
 .nm-hidden .channel-cluster-rail{margin-top:32px;margin-bottom:38px}
 .txt-charcolor .msg .txt{color:inherit}
@@ -293,6 +295,36 @@ input[type=file]{display:none}
 #av-hover-preview img{width:160px;height:160px;object-fit:contain;border-radius:8px;background:var(--btn-bg)}
 #av-hover-preview span{max-width:160px;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #av-hover-preview span:empty{display:none}
+/* ── 可拖曳的浮動視窗（角色管理、頻道管理）── */
+.float-panel{position:fixed;z-index:190;width:min(520px,calc(100vw - 16px));height:min(680px,calc(100vh - 80px));min-height:160px;max-height:calc(100vh - 16px);background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.35);font-family:var(--font);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+.float-head{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding:8px 8px 6px 14px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;font-size:13px;font-weight:500;color:var(--sub);border-bottom:1px solid var(--modal-border)}
+.float-scroll{flex:1;min-height:0;overflow-y:auto;padding:16px 20px}
+.float-foot{flex-shrink:0;display:flex;align-items:center;padding:10px 16px 4px;border-top:1px solid var(--modal-border)}
+.float-resize{flex-shrink:0;height:14px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+.float-resize::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--modal-border)}
+.float-resize:hover::before{background:var(--sub)}
+#float-backdrop{display:none}
+.float-close-m,.float-foot.mobile-only{display:none}
+.float-head-add{display:inline-flex;align-items:center;justify-content:center}
+@media (min-width:769px){
+  /* 桌面版：新增角色在標題列，底部不放按鈕 */
+  #modal-char .float-foot{display:none!important}
+  /* 頻道管理縮窄：色票維持第一行 4 顆、第二行 3 顆，說明欄的提示文字仍放得下 */
+  #modal-channel{width:min(390px,calc(100vw - 16px))}
+  #modal-channel .float-scroll{padding:14px}
+}
+/* 手機版維持原本置中、有遮罩的視窗，不拖曳也不調整高度 */
+@media (max-width:768px){
+  #float-backdrop.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:498}
+  .float-panel{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 40px));height:auto!important;max-height:90vh;min-height:0;z-index:499!important}
+  .float-head{cursor:default;touch-action:auto;padding:24px 24px 0;border-bottom:none;font-size:16px;color:var(--text)}
+  .float-head .find-icon{display:none!important}
+  .float-resize{display:none}
+  .float-scroll{padding:16px 24px}
+  .float-foot{border-top:none;padding:12px 24px 24px;justify-content:space-between}
+  .float-foot.mobile-only{display:flex;justify-content:flex-end}
+  .float-close-m{display:inline-block}
+}
 /* ── 尋找與取代 ── */
 #find-panel{position:fixed;z-index:190;width:min(420px,calc(100vw - 16px));background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.35);font-family:var(--font);color:var(--text);display:flex;flex-direction:column;max-height:calc(100vh - 16px)}
 #find-head{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 6px 14px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;font-size:13px;font-weight:500;color:var(--sub);border-bottom:1px solid var(--modal-border)}
@@ -313,7 +345,12 @@ input[type=file]{display:none}
 #find-status{font-size:12px;color:var(--sub);min-height:0;display:flex;align-items:center;gap:8px}
 #find-status:empty{display:none}
 #find-status button{border:none;background:none;color:#7f8cff;cursor:pointer;font-size:12px;font-family:var(--font);padding:0}
-#find-results-toggle{display:flex;align-items:center;gap:6px;width:100%;padding:8px 14px;border:none;border-top:1px solid var(--modal-border);background:transparent;color:var(--sub);font-size:12px;font-family:var(--font);cursor:pointer;text-align:left}
+.find-results-head{display:flex;align-items:center;border-top:1px solid var(--modal-border)}
+#find-results-toggle{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:8px 14px;border:none;background:transparent;color:var(--sub);font-size:12px;font-family:var(--font);cursor:pointer;text-align:left}
+.find-result-row{display:flex;align-items:stretch}
+.find-result-row .find-result{flex:1;min-width:0}
+.find-select{display:none;align-items:center;gap:5px;padding:4px 8px;cursor:pointer;font-size:12px;white-space:nowrap;color:var(--text)}
+body.ms-mode:not(.ms-pick) .find-result-row .find-select,body.ms-mode:not(.ms-pick) #find-results-toggle[aria-expanded=true]+.find-select{display:flex}
 #find-results-toggle:hover{color:var(--text)}
 #find-results{overflow-y:auto;max-height:min(320px,45vh);border-top:1px solid var(--modal-border);padding:4px}
 .find-result{display:block;width:100%;text-align:left;border:none;background:transparent;color:var(--text);font-family:var(--font);padding:7px 10px;border-radius:8px;cursor:pointer}
@@ -756,31 +793,36 @@ body.ms-mode:not(.ms-pick) #ms-bar,body.ms-pick #ms-pickbar{transform:translateY
 </div>
 
 <!-- 角色管理 Modal -->
-<div class="modal-overlay" id="modal-char" style="display:none" onclick="if(event.target===this)this.style.display='none'">
-  <div class="modal" style="width:520px">
-    <h2 id="char-mgr-title">角色管理</h2>
-    <div id="char-list"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
-      <button class="mbtn mbtn-ok" id="char-mgr-add" onclick="addNewChar()">＋ 新增角色</button>
-      <button class="mbtn mbtn-cancel" onclick="document.getElementById('modal-char').style.display='none'">關閉</button>
+<div class="float-panel" id="modal-char" role="dialog" aria-label="角色管理" style="display:none">
+  <div class="float-head">
+    <span id="char-mgr-title">角色管理</span>
+    <div style="display:flex;align-items:center;gap:2px">
+      <button type="button" class="find-icon float-head-add" id="char-mgr-head-add" onclick="addNewChar()" title="新增角色" aria-label="新增角色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="find-icon" onclick="closeFloatPanel('modal-char')" aria-label="關閉">✕</button>
     </div>
   </div>
+  <div class="float-scroll"><div id="char-list"></div></div>
+  <div class="float-foot"><button class="mbtn mbtn-ok" id="char-mgr-add" onclick="addNewChar()">＋ 新增角色</button><button class="mbtn mbtn-cancel float-close-m" onclick="closeFloatPanel('modal-char')">關閉</button></div>
+  <div class="float-resize" aria-label="拖曳調整高度"></div>
 </div>
 
 <!-- 頻道管理 Modal -->
-<div class="modal-overlay" id="modal-channel" style="display:none" onclick="if(event.target===this)this.style.display='none'">
-  <div class="modal" style="width:520px">
-    <h2>頻道管理</h2>
+<div class="float-panel" id="modal-channel" role="dialog" aria-label="頻道管理" style="display:none">
+  <div class="float-head">
+    <span>頻道管理</span>
+    <button type="button" class="find-icon" onclick="closeFloatPanel('modal-channel')" aria-label="關閉">✕</button>
+  </div>
+  <div class="float-scroll">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
       <input type="text" id="channel-add-input" class="name-input" placeholder="新增頻道名稱">
       <button class="mbtn mbtn-ok" onclick="addManualChannel()">＋ 新增頻道</button>
     </div>
     <div id="channel-list"></div>
-    <div class="modal-actions" style="margin-top:16px">
-      <button class="mbtn mbtn-cancel" onclick="document.getElementById('modal-channel').style.display='none'">關閉</button>
-    </div>
   </div>
+  <div class="float-foot mobile-only"><button class="mbtn mbtn-cancel float-close-m" onclick="closeFloatPanel('modal-channel')">關閉</button></div>
+  <div class="float-resize" aria-label="拖曳調整高度"></div>
 </div>
+<div id="float-backdrop" onclick="closeAllFloatPanels()"></div>
 
 <!-- 角色名稱單則編輯 Modal -->
 <div class="modal-overlay" id="modal-nm" style="display:none" onclick="if(event.target===this)this.style.display='none'">
@@ -920,7 +962,7 @@ body.ms-mode:not(.ms-pick) #ms-bar,body.ms-pick #ms-pickbar{transform:translateY
 
 <!-- 尋找與取代（可拖曳的浮動面板） -->
 <div id="find-panel" role="dialog" aria-label="尋找與取代" style="display:none">
-  <div id="find-head" title="拖曳以移動">
+  <div id="find-head">
     <span>尋找與取代</span>
     <div style="display:flex;gap:2px">
       <button type="button" class="find-icon find-min-btn" onclick="minimizeFindPanel()" aria-label="縮小為懸浮按鈕" title="縮小">－</button>
@@ -936,7 +978,7 @@ body.ms-mode:not(.ms-pick) #ms-bar,body.ms-pick #ms-pickbar{transform:translateY
     </div>
     <div class="find-row">
       <input id="find-replace" type="text" placeholder="取代為" aria-label="取代為" autocomplete="off" spellcheck="false">
-      <button type="button" class="find-btn" onclick="findReplaceOne()" title="取代目前這筆（在取代欄按 Enter）">取代</button>
+      <button type="button" class="find-btn" id="find-replace-one" onclick="findReplaceOne()" title="取代目前這筆（在取代欄按 Enter）">取代</button>
       <button type="button" class="find-btn find-btn-strong" onclick="findReplaceAll()">全部取代</button>
     </div>
     <div class="find-row find-opts">
@@ -946,9 +988,12 @@ body.ms-mode:not(.ms-pick) #ms-bar,body.ms-pick #ms-pickbar{transform:translateY
     </div>
     <div id="find-status"></div>
   </div>
-  <button type="button" id="find-results-toggle" onclick="toggleFindResults()" aria-expanded="false">
-    <span id="find-results-arrow">▸</span><span id="find-results-label">符合的訊息</span>
-  </button>
+  <div class="find-results-head">
+    <button type="button" id="find-results-toggle" onclick="toggleFindResults()" aria-expanded="false" aria-controls="find-results">
+      <span id="find-results-arrow">▸</span><span id="find-results-label">符合的訊息</span>
+    </button>
+    <label class="find-select"><input type="checkbox" id="find-select-all" onchange="setFindSelection(this.checked)">全部選取</label>
+  </div>
   <div id="find-results" style="display:none"></div>
 </div>
 
@@ -1030,7 +1075,23 @@ function toggleAvatarVisibility(){ setAvatarVisibility(!_avVisible); }
 
 // ── 名字顯示切換 ──
 let _nmVisible = true;
+function captureReadingPosition(){
+  if(window.scrollY <= 0) return null;
+  const wrap = document.getElementById('wrap').getBoundingClientRect();
+  const x = (Math.max(0, wrap.left) + Math.min(window.innerWidth, wrap.right)) / 2;
+  const top = document.getElementById('topbar').getBoundingClientRect().bottom;
+  for(let y=Math.max(0, Math.ceil(top))+1; y<window.innerHeight; y+=12){
+    const hits = document.elementsFromPoint(x, y);
+    const row = hits.find(el=>el.matches('.msg,.msg-row,.msg-cg,.msg-cg-row,.msg-divider,.vw-divider'));
+    if(!row) continue;
+    const anchor = hits.find(el=>el.matches('.txt p,.txta p')) || row.querySelector('.txt,.txta') || row;
+    const before = anchor.getBoundingClientRect().top;
+    return ()=>window.scrollY + anchor.getBoundingClientRect().top - before;
+  }
+  return null;
+}
 function setNameVisibility(visible){
+  const readingPosition = _nmVisible !== !!visible && captureReadingPosition();
   _nmVisible = !!visible;
   const wrap = document.getElementById('wrap');
   wrap.classList.toggle('nm-hidden', !_nmVisible);
@@ -1048,6 +1109,7 @@ function setNameVisibility(visible){
   }
   markSpeakerBreaksInEditor();
   syncHideMenuControls();
+  if(readingPosition) scrollToStable(readingPosition, 'instant');
 }
 function toggleNameVisibility(){ setNameVisibility(!_nmVisible); }
 function markSpeakerBreaksInEditor(){
@@ -1127,19 +1189,14 @@ function isChannelGrouped(channel){
   if(key in channelGroupModeMap) return !!channelGroupModeMap[key];
   return true;
 }
-function getChannelPalette(channel){
-  const key = normalizeChannelLabel(channel).toLowerCase();
-  if(channelColorMap[key]) return {strong:channelColorMap[key]};
-  if(!isDefaultChannel(key)){
-    const suggested = getChannelColorSuggestions(channel)[0];
-    if(suggested) return {strong:suggested};
+function getChannelColors(stats=getChannelStats(), swatches=getChannelColorSuggestions()){
+  const colors = new Map();
+  let index = 0;
+  for(const {channel} of stats){
+    const fallback = isDefaultChannel(channel) ? '#8fb4e8' : swatches[index++ % swatches.length];
+    colors.set(channel, channelColorMap[channel.toLowerCase()] || fallback);
   }
-  if(key === 'other') return {strong:'#8fb4e8'};
-  if(key === 'info') return {strong:'#9cb3e6'};
-  if(key === 'ho狙擊手') return {strong:'#d8907d'};
-  if(key === 'ho觀測手') return {strong:'#8dd1cb'};
-  if(/^ho/i.test(key)) return {strong:'#b799ea'};
-  return {strong:'#8fb4e8'};
+  return colors;
 }
 function getCharacterColorSuggestions(){
   const counts = new Map();
@@ -1193,7 +1250,7 @@ function deriveSpeakerChannelColor(baseHex, variantIndex=0){
   const v = variants[variantIndex] || variants[0];
   return hslToHex(h, Math.max(36, Math.min(80, s + v.ds)), Math.max(50, Math.min(74, l + v.dl)));
 }
-function getChannelColorSuggestions(channel){
+function getChannelColorSuggestions(){
   const speakers = getTopSpeakerColorStats();
   let speakerColors = speakers
     .map((item, idx)=>deriveSpeakerChannelColor(item.color, idx))
@@ -1317,8 +1374,7 @@ function deleteManualChannel(channel){
       delete channelLabelMap[key];
       delete channelDescMap[key];
       delete hiddenChannelMap[key];
-      renderChannelManager();
-      renderHideMenu();
+      rebuildChannelClusters();
     }
   });
 }
@@ -1474,7 +1530,7 @@ function channelDrop(channel, event){
   if(!channelDragKey) return;
   moveChannelOrder(channelDragKey, targetKey);
   channelDragKey = null;
-  renderChannelManager();
+  rebuildChannelClusters();
 }
 function channelDragEnd(event){
   channelDragKey = null;
@@ -1485,12 +1541,11 @@ const CHAR_ACTION_BTN_STYLE = 'font-size:12px;padding:4px 10px';
 const CHAR_SUB_BTN_STYLE = 'font-size:11px;padding:3px 8px;background:var(--btn-bg);color:var(--sub)';
 const CHAR_NEUTRAL_BTN_STYLE = 'font-size:12px;padding:4px 10px;background:var(--btn-bg);color:var(--text)';
 
-function buildChannelSuggestHtml(channel, palette){
+function buildChannelSuggestHtml(channel, color, swatches){
   if(isDefaultChannel(channel)) return '';
-  return `<div class="channel-color-wrap"><input type="color" title="標籤顏色" value="${palette.strong}" onchange="applyChannelColor('${esc(channel)}',this.value)" style="${MINI_COLOR_INPUT_STYLE}"><div class="channel-suggest">${getChannelColorSuggestions(channel).map(color=>`<button type="button" class="channel-swatch" title="${color}" style="background:${color}" onclick="applyChannelColor('${esc(channel)}','${color}')"></button>`).join('')}</div></div>`;
+  return `<div class="channel-color-wrap"><input type="color" title="標籤顏色" value="${color}" onchange="applyChannelColor('${esc(channel)}',this.value)" style="${MINI_COLOR_INPUT_STYLE}"><div class="channel-suggest">${swatches.map(color=>`<button type="button" class="channel-swatch" title="${color}" style="background:${color}" onclick="applyChannelColor('${esc(channel)}','${color}')"></button>`).join('')}</div></div>`;
 }
-function buildChannelRowHtml(channel, count){
-  const palette = getChannelPalette(channel);
+function buildChannelRowHtml(channel, count, color, swatches){
   const isMain = isDefaultChannel(channel);
   const grouped = isChannelGrouped(channel);
   const label = getChannelDisplayLabel(channel);
@@ -1502,7 +1557,7 @@ function buildChannelRowHtml(channel, count){
     </label>`;
   return `<div class="channel-row" draggable="true" ondragstart="channelDragStart('${esc(channel)}',event)" ondragover="channelDragOver('${esc(channel)}',event)" ondragleave="channelDragLeave(event)" ondrop="channelDrop('${esc(channel)}',event)" ondragend="channelDragEnd(event)">
     <div class="channel-meta">
-      ${buildChannelSuggestHtml(channel, palette)}
+      ${buildChannelSuggestHtml(channel, color, swatches)}
       <div class="channel-meta-main">
         <div class="channel-head">
           <button type="button" class="channel-name-btn" onclick="renameChannelLabel('${esc(channel)}')">[${escHtml(label)}]</button>
@@ -1525,13 +1580,15 @@ function renderChannelManager(){
     list.innerHTML = `<div style="color:var(--sub);font-size:13px">尚未載入可管理的頻道。</div>`;
     return;
   }
-  list.innerHTML = stats.map(({channel,count})=>buildChannelRowHtml(channel, count)).join('');
+  const swatches = getChannelColorSuggestions();
+  const colors = getChannelColors(stats, swatches);
+  list.innerHTML = stats.map(({channel,count})=>buildChannelRowHtml(channel, count, colors.get(channel), swatches)).join('');
 }
 function openChannelManager(){
   renderChannelManager();
   const input = document.getElementById('channel-add-input');
   if(input) input.value = '';
-  document.getElementById('modal-channel').style.display='flex';
+  showFloatPanel('modal-channel');
 }
 function unwrapChannelClusters(wrap){
   wrap.querySelectorAll('.channel-cluster').forEach(cluster=>{
@@ -1571,6 +1628,7 @@ function rebuildChannelClusters(){
   });
   // 能沿用的群組元素就沿用（內容完全相同），其餘才新建；只搬動有變動的節點
   const used = new Set();
+  const colors = getChannelColors();
   const desired = groups.map(g=>{
     if(!g.nodes) return g;
     const first = g.nodes[0];
@@ -1587,7 +1645,7 @@ function rebuildChannelClusters(){
       g.nodes.forEach(n=>cluster.appendChild(n));
     }
     used.add(cluster);
-    const strong = getChannelPalette(g.channel).strong;
+    const strong = colors.get(g.channel);
     if(cluster.style.getPropertyValue('--channel-strong') !== strong) cluster.style.setProperty('--channel-strong', strong);
     const desc = getChannelDescription(g.channel) || '';
     if(cluster.title !== desc) cluster.title = desc;
@@ -1606,6 +1664,7 @@ function rebuildChannelClusters(){
   renderChannelManager();
   renderHideMenu();
   applyHiddenChannels();
+  if(isFindActive()) runFind(true);
 }
 function applyHiddenChannels(){
   const wrap = document.getElementById('wrap');
@@ -1792,7 +1851,7 @@ function openAvatarUpload(name, varLabel=null){
 function openVariantReplace(name, idx){
   const variant = charData[name]?.variants?.[idx];
   if(!variant) return;
-  const charModal = document.querySelector('#modal-char .modal');
+  const charModal = getCharMgrScroller();
   const scrollTop = charModal ? charModal.scrollTop : 0;
   hideAvPreview();
   currentTarget = {name, single:false, msgEl:null, varLabel:null, replaceVariantIdx:idx, charScrollTop:scrollTop};
@@ -1913,7 +1972,7 @@ function applyAvatar(){
   // 若是從角色管理開啟，重新整理
   if(!currentTarget.single) openCharManager();
   if(currentTarget.charScrollTop){
-    const charModal = document.querySelector('#modal-char .modal');
+    const charModal = getCharMgrScroller();
     if(charModal) charModal.scrollTop = currentTarget.charScrollTop;
   }
   markAutosaveDirty();
@@ -2184,7 +2243,7 @@ function ensureDefaultTxtColors(names){
 // 角色管理分兩層：角色清單（list）與單一角色的差分清單（variants）
 let _charMgrView = {mode:'list', name:''};
 let _charListScrollTop = 0;
-function getCharMgrScroller(){ return document.querySelector('#modal-char .modal'); }
+function getCharMgrScroller(){ return document.querySelector('#modal-char .float-scroll'); }
 function openCharManagerList(){
   _charMgrView = {mode:'list', name:''};
   _charListScrollTop = 0;
@@ -2211,14 +2270,14 @@ function openCharManager(){
   ensureDefaultTxtColors(allNames);
   const inVariants = _charMgrView.mode === 'variants' && (allNames.includes(_charMgrView.name) || charData[_charMgrView.name]);
   if(!inVariants) _charMgrView = {mode:'list', name:''};
-  document.getElementById('char-mgr-title').style.display = inVariants ? 'none' : '';
   document.getElementById('char-mgr-add').style.visibility = inVariants ? 'hidden' : '';
+  document.getElementById('char-mgr-head-add').style.display = inVariants ? 'none' : '';
   // 視窗已開啟時（例如上傳頭貼後重繪）保留捲動位置
   const charModalEl = document.getElementById('modal-char');
   const sc = getCharMgrScroller();
   const keepTop = charModalEl.style.display === 'flex' && sc ? sc.scrollTop : null;
   list.innerHTML = inVariants ? buildCharVariantViewHtml(_charMgrView.name) : allNames.map(buildCharacterRowHtml).join('');
-  charModalEl.style.display='flex';
+  showFloatPanel('modal-char');
   if(keepTop !== null) sc.scrollTop = keepTop;
 }
 function countVariantUses(name, src){
@@ -3895,7 +3954,7 @@ function buildReadOnlyEditorMeta(title, opts={}){
     channelGroupModeMap: nextChannelGroupModeMap,
     channelLabelMap: nextChannelLabelMap,
     channelDescMap: nextChannelDescMap,
-    channelOrder: includeAll ? channelOrder.slice() : channelOrder.filter(key=>visibleChannels.has(key))
+    channelOrder: includeAll ? channelOrder.slice() : channelOrder.filter(key=>visibleChannels.has(normalizeChannelLabel(key).toLowerCase()))
   };
 }
 function buildReadOnlyEditorMetaScript(title){
@@ -3957,8 +4016,8 @@ function buildReadOnlyPreviewConfig(previewMode, isDark){
     editIcon,
     themeBtn: isDark ? sun+'淺色' : moon+'深色',
     previewCss: previewMode ? `
-.nmrow:not(.nmrow-hidden){display:flex;align-items:center;gap:8px}
-.nmrow.nmrow-hidden{display:none}
+.nmrow{display:flex;align-items:center;gap:8px}
+
 .pv-edit{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:none;border-radius:999px;background:rgba(88,101,242,.16);color:#b7c0ff;font-size:12px;cursor:pointer;font-family:inherit;opacity:0;pointer-events:none;transition:opacity .15s;background-clip:padding-box}
 .msg-row:hover .pv-edit-inline{opacity:1;pointer-events:auto}
 .pv-edit:hover{background:rgba(88,101,242,.24)}
@@ -3981,6 +4040,7 @@ body.nm-hidden-view .msg-row:hover .pv-edit-floating{opacity:1;pointer-events:au
 .vw-mobile-subpanel .vw-display-toggle input{margin:0;pointer-events:none}
 ` : '',
     previewJs: previewMode ? `
+${captureReadingPosition.toString()}
 function _pvClose(){_pvSyncDisplay();window.parent.postMessage({type:'trpg-preview-close'},'*');}
 function _pvExport(){window.parent.postMessage({type:'trpg-preview-export'},'*');}
 function _pvEdit(idx){window.parent.postMessage({type:'trpg-preview-edit',idx:idx},'*');}
@@ -3995,12 +4055,18 @@ var _pvMobileTouchUntil=0;
 function _pvHandleMobileToggle(kind,e){if(e){e.preventDefault();e.stopPropagation();if(e.type==='touchend'){_pvMobileTouchUntil=Date.now()+500;}else if(e.type==='click'&&Date.now()<_pvMobileTouchUntil){return;}}var p=document.getElementById('vw-display-mobile-section');if(kind==='av')_pvToggleAv();else if(kind==='nm')_pvToggleNm();if(p)p.classList.add('open');}
 function _pvRefreshLayout(){if(typeof _clearPreviewActionRows==='function')_clearPreviewActionRows();if(typeof _markUnnamedRows==='function')_markUnnamedRows();if(typeof _markSpeakerBreaks==='function')_markSpeakerBreaks();}
 function _pvSetAv(visible){document.body.classList.toggle('av-hidden-view',!visible);_pvSyncChecks();_pvRefreshLayout();_pvSyncDisplay();}
-function _pvSetNm(visible){document.body.classList.toggle('nm-hidden-view',!visible);_pvSyncChecks();_pvRefreshLayout();_pvSyncDisplay();}
+function _pvSetNm(visible){
+  const position = captureReadingPosition();
+  document.body.classList.toggle('nm-hidden-view',!visible);
+  _pvSyncChecks();_pvRefreshLayout();
+  if(position) window.scrollTo({top:position(),behavior:'instant'});
+  _pvSyncDisplay();
+}
 ` : ''
   };
 }
 function buildReadOnlyViewMsgRow(el, ctx){
-  const {showAv,showNm,previewMode,msgMeta,isDark} = ctx;
+  const {previewMode,msgMeta,isDark} = ctx;
   const editIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
   const idx = el.dataset.idx;
   const channel = normalizeChannelLabel(el.dataset.channel||'');
@@ -4026,28 +4092,27 @@ function buildReadOnlyViewMsgRow(el, ctx){
   const tocAnc = idx ? ` data-toc-anchor="msg-${idx}"` : '';
   const rowClass = `msg-row${name ? '' : ' is-unnamed'}`;
   const centerShift = ((parseFloat(s) || 40) + 14);
-  const nmRowClass = showNm ? 'nmrow' : 'nmrow nmrow-hidden';
   const txtEl = el.querySelector('.txt');
   const appliedColor = txtEl ? txtEl.style.color : '';
-  const txtStyle = appliedColor ? `color:${appliedColor};` : '';
+  const txtStyle = ctx.showNm && appliedColor ? `color:${appliedColor};` : '';
   const textDark = getTextThemeColor(name, 'dark') || getDefaultTextThemeColor('dark');
   const textLight = getTextThemeColor(name, 'light') || getDefaultTextThemeColor('light');
   const editBtnInline = previewMode && idx ? `<button class="pv-edit pv-edit-inline" onclick="_pvEdit('${escHtml(idx)}')">${editIcon}<span>返回編輯</span></button>` : '';
   const editBtnFloating = previewMode && idx ? `<button class="pv-edit pv-edit-floating" onclick="_pvEdit('${escHtml(idx)}')">${editIcon}<span>返回編輯</span></button>` : '';
-  return `<div class="${rowClass}" data-char="${escHtml(name)}" data-channel="${escHtml(channel)}"${tocAnc} style="--page-center-shift:${centerShift}px;--txt-dark:${textDark};--txt-light:${textLight}"><div class="avcol">${avEl}</div><div class="bodycol">${editBtnFloating}<div class="${nmRowClass}">${nmHtml}${editBtnInline}</div><div class="txta" style="${txtStyle}">${txtHtml}</div></div></div>\n`;
+  return `<div class="${rowClass}" data-char="${escHtml(name)}" data-channel="${escHtml(channel)}"${tocAnc} style="--page-center-shift:${centerShift}px;--txt-dark:${textDark};--txt-light:${textLight}"><div class="avcol">${avEl}</div><div class="bodycol">${editBtnFloating}<div class="nmrow">${nmHtml}${editBtnInline}</div><div class="txta" style="${txtStyle}">${txtHtml}</div></div></div>\n`;
 }
 function buildReadOnlyFlowContent(flowEls, ctx){
   let combinedRows = '';
+  const colors = getChannelColors();
   flowEls.forEach(el => {
     if(el.classList.contains('channel-cluster')){
       const channel = normalizeChannelLabel(el.dataset.channel||'');
       if(isChannelHidden(channel)) return;
-      const palette = getChannelPalette(channel);
       const desc = getChannelDescription(channel);
       const rows = Array.from(el.children).filter(child=>child.classList.contains('msg')).map(child=>buildReadOnlyViewMsgRow(child, ctx)).join('');
       if(!rows.trim()) return;
       const clusterTitle = desc ? ` title="${escHtml(desc)}"` : '';
-      combinedRows += `<div class="channel-cluster-vw" data-channel="${escHtml(channel)}" style="--channel-strong:${palette.strong}"${clusterTitle}><div class="cluster-content-vw">${rows}</div></div>\n`;
+      combinedRows += `<div class="channel-cluster-vw" data-channel="${escHtml(channel)}" style="--channel-strong:${colors.get(channel)}"${clusterTitle}><div class="cluster-content-vw">${rows}</div></div>\n`;
     } else if(el.classList.contains('msg-divider')){
       const tocAnc = el.dataset.idx ? ` data-toc-anchor="msg-${el.dataset.idx}"` : '';
       combinedRows += `<div class="vw-divider"${tocAnc}><hr></div>\n`;
@@ -4172,8 +4237,9 @@ body.av-hidden-view .txta p.page-center{width:100%;margin-left:0}
 :root{--bg:#1e1f22;--chat:#313338;--text:#dbdee1;--border:#232428;--topbar:#2b2d31;--modal-border:#3a3c42;--channel-cluster-bg:#2b2d31;--divider:#7b8088}
 [data-theme=light]{--bg:#f2f3f5;--chat:#fff;--text:#2e3338;--border:#e3e5e8;--topbar:#fff;--modal-border:#e3e5e8;--channel-cluster-bg:#eceff3;--divider:#e3e5e8}
 body{background:var(--bg);font-family:'Noto Sans TC',sans-serif;min-height:100vh;color:var(--text);transition:background .2s,color .2s}
-body.nm-hidden-view .msg-row.is-unnamed.unnamed-loose .txta{padding-bottom:0}
-body.nm-hidden-view .msg-row.is-unnamed.unnamed-after-cluster .txta{padding-top:0}
+body.nm-hidden-view .avcol{margin-top:0}
+body.nm-hidden-view:not(.av-hidden-view) .bodycol{align-self:center}
+body.nm-hidden-view:not(.av-hidden-view) .txta{padding-block:2px}
 body.nm-hidden-view .msg-row.speaker-break{padding-top:30px}
 body.nm-hidden-view .channel-cluster-vw{margin-top:32px;margin-bottom:38px}
 body.nm-hidden-view .nmrow{display:none}
@@ -4209,11 +4275,11 @@ body.nm-hidden-view .channel-cluster-vw .msg-row-noav{padding-left:16px}
 .bodycol{flex:1;min-width:0}
 .msg-row-noav .bodycol{padding-left:16px}
 .nmrow{margin-bottom:3px;min-height:1.4em}
-.nmrow-hidden{display:none}
+
 .nm{font-size:15px;font-weight:500;min-height:1.4em;display:inline-block}
 .txta{font-size:15px;color:var(--text);line-height:1.6}
-.msg-row.is-unnamed.unnamed-after-cluster .txta{padding-top:28px}
-.msg-row.is-unnamed.unnamed-loose .txta{padding-bottom:28px}
+body:not(.nm-hidden-view) .msg-row.is-unnamed.unnamed-after-cluster .txta{padding-top:28px}
+body:not(.nm-hidden-view) .msg-row.is-unnamed.unnamed-loose .txta{padding-bottom:28px}
 .txta p{margin:0;line-height:inherit;white-space:break-spaces}
 .txta p.page-center{display:block;width:calc(100% + var(--page-center-shift,54px));margin-left:calc(var(--page-center-shift,54px) * -1);text-align:center!important}
 .msg-row-noav .txta p.page-center{width:100%;margin-left:0}
@@ -4250,8 +4316,8 @@ ${previewAvCss}
   .txta{font-size:14px;line-height:1.7}
   .msg-row.speaker-break{padding-top:16px}
   body.nm-hidden-view .msg-row.speaker-break{padding-top:16px}
-  .msg-row.is-unnamed.unnamed-after-cluster .txta{padding-top:14px}
-  .msg-row.is-unnamed.unnamed-loose .txta{padding-bottom:14px}
+  body:not(.nm-hidden-view) .msg-row.is-unnamed.unnamed-after-cluster .txta{padding-top:14px}
+  body:not(.nm-hidden-view) .msg-row.is-unnamed.unnamed-loose .txta{padding-bottom:14px}
   body.nm-hidden-view .channel-cluster-vw{margin-top:18px;margin-bottom:20px}
   .msg-row:hover .pv-edit-inline,.msg-row:hover .pv-edit-floating{opacity:0;pointer-events:none}
   .msg-row.preview-actions-visible .pv-edit-inline{opacity:1;pointer-events:auto}
@@ -5279,7 +5345,7 @@ async function parseCcfoliaJson(text, filename){
     if(channelKey.toLowerCase()==='other'||channel.toLowerCase()==='other') continue; // 與 HTML 相同：不匯入雜談頻道
     const name = m.type==='system' ? '' : String(m.name||'').trim();
     const color = normalizeHexColor(m.color) || '#888888';
-    let textHtml = escText(m.text).replace(/\r\n?/g,'\n').replace(/^\n+|\n+$/g,'').replace(/\n/g,'<br>');
+    let textHtml = escText(m.text).replace(/\r\n?|\n/g,'<br>');
     const roll = m.extend?.roll?.result;
     if(roll) textHtml += (textHtml ? ' ' : '') + escText(roll); // 擲骰指令與結果接成同一行，中間一個半形空格
     const cleaned=stripLeadingInlineChannelMarker(textHtml,channel);
@@ -5333,7 +5399,7 @@ function stripLeadingInlineChannelMarker(html, fallbackChannel=''){
   const rawLabel = m[2].replace(/^[\[［]\s*|\s*[\]］]$/g,'');
   const channel = normalizeChannelLabel(rawLabel || fallbackChannel || '');
   return {
-    html: src.slice(m[0].length),
+    html: m[1].replace(/(?:\s|&nbsp;|&#12288;|　)+$/gi,'') + src.slice(m[0].length),
     channel
   };
 }
@@ -5437,7 +5503,7 @@ function parseCcfoliaArticleFormat(doc,articles,filename){
     const colorMatch=(spEl?.getAttribute('style')||'').match(/--speaker-color:\s*(#[0-9a-fA-F]{3,8})/);
     const color=colorMatch?colorMatch[1]:'#888888';
     const txtEl=art.querySelector('.message-text');if(!txtEl)return;
-    let textHtml=txtEl.innerHTML.replace(/\r\n?/g,'\n').replace(/^\n+|\n+$/g,'').replace(/\n/g,'<br>');
+    let textHtml=txtEl.innerHTML.replace(/\r\n?|\n/g,'<br>');
     art.querySelectorAll('.roll-result').forEach(r=>{
       const rollHtml=r.innerHTML.trim();
       if(rollHtml)textHtml+=(textHtml?' ':'')+rollHtml; // 與指令接成同一行，中間一個半形空格
@@ -5517,9 +5583,13 @@ function convertBrToParagraphs(html){
       })
       .join('');
   }
-  const parts=html.split(/<br\s*\/?>\s*<br\s*\/?>/gi);
-  if(parts.length===1)return '<p>'+preserveHtmlWhitespace(html)+'</p>';
-  return parts.map(p=>'<p>'+preserveHtmlWhitespace(p)+'</p>').join('<p><br></p>');
+  const parts=html.split(/<br\s*\/?>(?:[ \t]*\n[ \t\n]*)?<br\s*\/?>/gi);
+  return parts.map(part=>{
+    let body=preserveHtmlWhitespace(part);
+    // 段末的 br 只會結束上一行，補上佔位 br 才能顯示並編輯最後的空行。
+    if(!body || /<br\s*\/?>$/i.test(body)) body+='<br>';
+    return '<p>'+body+'</p>';
+  }).join('<p><br></p>');
 }
 function escAttr(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function resetImportedEditorState(){
@@ -5645,6 +5715,7 @@ function enterEditor(data){
 // ══════════════════════════════════════════════
 const FIND_RESULT_LIMIT = 500;
 let _findMatches = [];      // [{msg, txt, segs:[{node,start,end}], range}]
+let _findGroups = [];       // 每則符合的訊息只佔一組，包括超過顯示上限的結果
 let _findCurrent = -1;
 let _findUndo = null;       // {items:[{txt, html}], count}
 let _findTimer = null;
@@ -5684,6 +5755,7 @@ function closeFindPanel(){
   _findMinimized = false;
   clearFindHighlights();
   _findMatches = [];
+  _findGroups = [];
   _findCurrent = -1;
 }
 function placeFindPanel(left, top){
@@ -5703,6 +5775,7 @@ function placeFindPanel(left, top){
     if(e.target.closest('button')) return;
     const r = document.getElementById('find-panel').getBoundingClientRect();
     drag = {id:e.pointerId, dx:e.clientX - r.left, dy:e.clientY - r.top};
+    if(typeof bringFloatPanelToFront === 'function') bringFloatPanelToFront(document.getElementById('find-panel'));
     e.preventDefault();
   });
   window.addEventListener('pointermove', e=>{
@@ -5718,6 +5791,97 @@ function placeFindPanel(left, top){
     _findPanelPos = placeFindPanel(r.left, r.top);
   });
 })();
+// ── 浮動視窗（角色管理、頻道管理）：拖曳標題列移動、拖曳底邊調整高度 ──
+const _floatPanelState = {};
+function placeFloatPanel(panel, left, top){
+  const maxL = Math.max(8, window.innerWidth - panel.offsetWidth - 8);
+  const maxT = Math.max(8, window.innerHeight - 48);
+  left = Math.min(Math.max(8, left), maxL);
+  top = Math.min(Math.max(8, top), maxT);
+  panel.style.left = left + 'px';
+  panel.style.top = top + 'px';
+  // 視窗不超出畫面底部
+  const room = window.innerHeight - top - 8;
+  if(panel.offsetHeight > room) panel.style.height = Math.max(160, room) + 'px';
+  return {left, top};
+}
+function bringFloatPanelToFront(panel){
+  document.querySelectorAll('.float-panel,#find-panel').forEach(p=>{ p.style.zIndex = p === panel ? '191' : ''; });
+}
+function showFloatPanel(id){
+  const panel = document.getElementById(id);
+  if(!panel) return;
+  const wasOpen = panel.style.display === 'flex';
+  panel.style.display = 'flex';
+  bringFloatPanelToFront(panel);
+  syncFloatBackdrop();
+  if(wasOpen) return;
+  const st = _floatPanelState[id] || {};
+  if(isMobileLayout()) return;
+  if(st.height) panel.style.height = st.height + 'px';
+  else panel.style.height = '';
+  if(st.pos){
+    st.pos = placeFloatPanel(panel, st.pos.left, st.pos.top);
+  }else{
+    const topbar = document.getElementById('topbar');
+    const top = (topbar ? topbar.getBoundingClientRect().bottom : 0) + 8;
+    placeFloatPanel(panel, (window.innerWidth - panel.offsetWidth) / 2, top);
+  }
+}
+function syncFloatBackdrop(){
+  const open = [...document.querySelectorAll('.float-panel')].some(p=>p.style.display === 'flex');
+  document.getElementById('float-backdrop')?.classList.toggle('show', open && isMobileLayout());
+}
+function closeAllFloatPanels(){
+  document.querySelectorAll('.float-panel').forEach(p=>{ if(p.style.display === 'flex') closeFloatPanel(p.id); });
+}
+function closeFloatPanel(id){
+  const panel = document.getElementById(id);
+  if(panel) panel.style.display = 'none';
+  syncFloatBackdrop();
+  if(id === 'modal-char' && typeof hideAvPreview === 'function') hideAvPreview();
+}
+document.querySelectorAll('.float-panel').forEach(panel=>{
+  const id = panel.id;
+  const head = panel.querySelector('.float-head');
+  const grip = panel.querySelector('.float-resize');
+  let drag = null, size = null;
+  panel.addEventListener('pointerdown', ()=>bringFloatPanelToFront(panel), true);
+  head.addEventListener('pointerdown', e=>{
+    if(e.target.closest('button') || isMobileLayout()) return;
+    const r = panel.getBoundingClientRect();
+    drag = {id:e.pointerId, dx:e.clientX - r.left, dy:e.clientY - r.top};
+    e.preventDefault();
+  });
+  grip.addEventListener('pointerdown', e=>{
+    if(isMobileLayout()) return;
+    size = {id:e.pointerId, y:e.clientY, h:panel.getBoundingClientRect().height};
+    e.preventDefault();
+  });
+  window.addEventListener('pointermove', e=>{
+    if(drag && e.pointerId === drag.id){
+      (_floatPanelState[id] = _floatPanelState[id] || {}).pos = placeFloatPanel(panel, e.clientX - drag.dx, e.clientY - drag.dy);
+    }else if(size && e.pointerId === size.id){
+      const top = panel.getBoundingClientRect().top;
+      const h = Math.round(Math.min(Math.max(160, size.h + e.clientY - size.y), window.innerHeight - top - 8));
+      panel.style.height = h + 'px';
+      (_floatPanelState[id] = _floatPanelState[id] || {}).height = h;
+    }
+  });
+  const end = e=>{
+    if(drag && e.pointerId === drag.id) drag = null;
+    if(size && e.pointerId === size.id) size = null;
+  };
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+  window.addEventListener('resize', ()=>{
+    if(panel.style.display !== 'flex') return;
+    syncFloatBackdrop();
+    if(isMobileLayout()) return;
+    const r = panel.getBoundingClientRect();
+    (_floatPanelState[id] = _floatPanelState[id] || {}).pos = placeFloatPanel(panel, r.left, r.top);
+  });
+});
 function fillFindFilters(){
   const charSel = document.getElementById('find-char');
   const chSel = document.getElementById('find-channel');
@@ -5771,10 +5935,12 @@ function runFind(keepIndex=false){
   const caseSensitive = document.getElementById('find-case').checked;
   const prevMsg = keepIndex && _findMatches[_findCurrent] ? _findMatches[_findCurrent].msg : null;
   _findMatches = [];
+  _findGroups = [];
   if(query){
     const q = caseSensitive ? query : query.toLowerCase();
     getFindTargetMsgs().forEach(msg=>{
       const txt = msg.querySelector('.txt');
+      const first = _findMatches.length;
       getFindBlocks(txt).forEach(block=>{
         const {text, nodes} = collectFindSegments(block);
         const hay = caseSensitive ? text : text.toLowerCase();
@@ -5790,6 +5956,8 @@ function runFind(keepIndex=false){
           pos = hay.indexOf(q, pos + Math.max(1, q.length));
         }
       });
+      const count = _findMatches.length - first;
+      if(count) _findGroups.push({msg, first, count});
     });
   }
   if(!_findMatches.length) _findCurrent = -1;
@@ -5817,6 +5985,7 @@ function paintFindHighlights(){
   else CSS.highlights.delete('find-current');
 }
 function updateFindCount(){
+  if(typeof syncFindReplaceButton === 'function') syncFindReplaceButton();
   const el = document.getElementById('find-count');
   el.textContent = _findMatches.length ? `${_findCurrent + 1} / ${_findMatches.length}` : (document.getElementById('find-input').value ? '無結果' : '0 / 0');
   const bc = document.getElementById('find-bubble-count');
@@ -5981,12 +6150,42 @@ function findMatchStillValid(m){
   const cur = m.range.toString();
   return !!query && (caseSensitive ? cur === query : cur.toLowerCase() === query.toLowerCase()) && m.segs.every(s=>s.node.isConnected);
 }
+// 多選模式下有勾選符合的訊息時，「取代」會取代那些訊息裡的所有符合處
+function getCheckedFindMsgs(){
+  if(!_ms || document.body.classList.contains('ms-pick')) return [];
+  return _findGroups.map(g=>g.msg).filter(msg=>msg.isConnected && msg.classList.contains('ms-sel'));
+}
+function findReplaceChecked(msgs){
+  runFind(true);
+  const set = new Set(msgs);
+  const targets = _findMatches.filter(m=>set.has(m.msg) && findMatchStillValid(m));
+  if(!targets.length) return;
+  const replacement = document.getElementById('find-replace').value;
+  const touched = [...new Set(targets.map(m=>m.msg))];
+  msSaveUndo(touched);
+  const items = snapshotFindUndo(targets.map(m=>m.txt));
+  // 由後往前取代，前面的位置就不會因為長度改變而錯位
+  for(let i = targets.length - 1; i >= 0; i--) applyFindReplacement(targets[i], replacement);
+  finishFindReplace(items, targets.length);
+  document.getElementById('find-status').firstElementChild.textContent = `已取代勾選的 ${touched.length} 則訊息（共 ${targets.length} 處）`;
+  runFind();
+}
+function syncFindReplaceButton(){
+  const btn = document.getElementById('find-replace-one');
+  if(!btn) return;
+  const n = getCheckedFindMsgs().length;
+  btn.textContent = n ? `取代已選（${n}）` : '取代';
+  btn.title = n ? `取代勾選的 ${n} 則訊息中所有符合的文字` : '取代目前這筆（在取代欄按 Enter）';
+}
 function findReplaceOne(){
+  const checked = getCheckedFindMsgs();
+  if(checked.length){ findReplaceChecked(checked); return; }
   if(!_findMatches.length){ runFind(); return; }
   const m = _findMatches[_findCurrent];
   if(!m || !findMatchStillValid(m)){ runFind(true); return; }
   const replacement = document.getElementById('find-replace').value;
   const idx = _findCurrent;
+  if(_ms) msSaveUndo([m.msg]);
   const items = snapshotFindUndo([m.txt]);
   applyFindReplacement(m, replacement);
   finishFindReplace(items, 1);
@@ -5998,6 +6197,7 @@ function findReplaceAll(){
   runFind();
   if(!_findMatches.length) return;
   const replacement = document.getElementById('find-replace').value;
+  if(_ms) msSaveUndo([...new Set(_findMatches.map(m=>m.msg))]);
   const items = snapshotFindUndo(_findMatches.map(m=>m.txt));
   const count = _findMatches.length;
   // 由後往前取代，前面的位置就不會因為長度改變而錯位
@@ -6036,16 +6236,12 @@ function buildFindSnippet(m){
 }
 function renderFindResults(){
   const label = document.getElementById('find-results-label');
-  const groups = [];
-  _findMatches.forEach((m, i)=>{
-    const last = groups[groups.length - 1];
-    if(last && last.msg === m.msg) last.count++;
-    else groups.push({msg:m.msg, first:i, count:1, m});
-  });
+  const groups = _findGroups;
   label.textContent = _findMatches.length ? `符合的訊息（${groups.length} 則，共 ${_findMatches.length} 處）` : '符合的訊息';
   const box = document.getElementById('find-results');
   if(!_findResultsOpen) return;
   if(!groups.length){
+    syncFindSelection();
     box.innerHTML = `<div class="find-results-more">${document.getElementById('find-input').value ? '沒有符合的訊息' : '輸入文字後會列出符合的訊息'}</div>`;
     return;
   }
@@ -6056,12 +6252,39 @@ function renderFindResults(){
     const ch = normalizeChannelLabel(g.msg.dataset.channel || '');
     const chLabel = isDefaultChannel(ch) ? '' : `[${escHtml(getChannelDisplayLabel(ch))}] `;
     const no = allMsgs.indexOf(g.msg) + 1;
-    return `<button type="button" class="find-result" data-first="${g.first}" onclick="findResultClick(${g.first})">
+    return `<div class="find-result-row"><label class="find-select"><input type="checkbox" data-first="${g.first}" aria-label="選取第 ${no} 則訊息" onchange="setFindSelection(this.checked,${g.first})"></label>
+    <button type="button" class="find-result" data-first="${g.first}" onclick="findResultClick(${g.first})">
       <div class="find-result-head"><span class="fr-name" style="color:${color}">${escHtml(name && name.trim() ? name : '（無名稱）')}</span><span class="fr-meta">${chLabel}#${no}${g.count > 1 ? `・${g.count} 處` : ''}</span></div>
-      <div class="find-result-snip">${buildFindSnippet(g.m)}</div>
-    </button>`;
+      <div class="find-result-snip">${buildFindSnippet(_findMatches[g.first])}</div>
+    </button></div>`;
   }).join('') + (groups.length > FIND_RESULT_LIMIT ? `<div class="find-results-more">只列出前 ${FIND_RESULT_LIMIT} 則，請輸入更精確的文字</div>` : '');
   markActiveFindResult();
+  syncFindSelection();
+}
+function setFindSelection(checked, first){
+  if(!_ms || document.body.classList.contains('ms-pick')) return;
+  if(first === undefined){
+    _findGroups.forEach(({msg})=>msg.classList.toggle('ms-sel', checked));
+    _msLast = null;
+  }else{
+    const msg = _findMatches[first]?.msg;
+    if(!msg?.isConnected) return;
+    msg.classList.toggle('ms-sel', checked);
+    _msLast = msg;
+  }
+  msUpdateBar();
+}
+function syncFindSelection(){
+  syncFindReplaceButton();
+  if(!_ms || !_findResultsOpen || !isFindActive()) return;
+  const all = document.getElementById('find-select-all');
+  const count = _findGroups.reduce((n,{msg})=>n + Number(msg.classList.contains('ms-sel')), 0);
+  all.disabled = !_findGroups.length;
+  all.checked = count > 0 && count === _findGroups.length;
+  all.indeterminate = count > 0 && count < _findGroups.length;
+  document.querySelectorAll('#find-results input[data-first]').forEach(input=>{
+    input.checked = !!_findMatches[+input.dataset.first]?.msg.classList.contains('ms-sel');
+  });
 }
 function markActiveFindResult(){
   const box = document.getElementById('find-results');
@@ -6433,6 +6656,7 @@ function msSetAct(act, disabled, title){
   document.querySelectorAll(`#ms-bar [data-ms-act="${act}"]`).forEach(b=>{ b.disabled = !!disabled; if(title !== undefined) b.title = title; });
 }
 function msUpdateBar(){
+  syncFindSelection();
   const sel = msSelected(), msgs = sel.filter(el=>el.classList.contains('msg'));
   const cnt = document.getElementById('ms-sel-count');
   if(cnt) cnt.textContent = `已選 ${sel.length} 則`;
@@ -6514,7 +6738,8 @@ function msCaptureMsgState(m){
     data,
     nmText: nm ? nm.textContent : null, nmStyle: nm ? nm.getAttribute('style') : null,
     avClass: av ? av.className : null, avStyle: av ? av.getAttribute('style') : null, avHtml: av ? av.innerHTML : null,
-    txtStyle: txt ? txt.getAttribute('style') : null
+    txtStyle: txt ? txt.getAttribute('style') : null,
+    txtHtml: txt ? txt.innerHTML : null
   };
 }
 function msRestoreMsgState(m, s){
@@ -6525,6 +6750,7 @@ function msRestoreMsgState(m, s){
   if(nm && s.nmText !== null){ nm.textContent = s.nmText; setStyle(nm, s.nmStyle); }
   if(av && s.avHtml !== null){ av.className = s.avClass; setStyle(av, s.avStyle); av.innerHTML = s.avHtml; }
   if(txt) setStyle(txt, s.txtStyle);
+  if(txt && s.txtHtml !== null && txt.innerHTML !== s.txtHtml) txt.innerHTML = s.txtHtml;
 }
 function msSaveUndo(changedMsgs=[]){
   const states = new Map();
@@ -6755,8 +6981,9 @@ function msOpenChannelPicker(){
   if(!msgs.length) return;
   const stats = getChannelStats();
   _msPickOpts = stats.map(s=>s.channel);
+  const colors = getChannelColors(stats);
   const html = stats.map(({channel, count}, i)=>{
-    const strong = getChannelPalette(channel)?.strong || 'var(--sub)';
+    const strong = colors.get(channel);
     const hidden = isChannelHidden(channel) ? '・隱藏中' : '';
     return `<button type="button" class="ms-opt" onclick="msDoChannel(${i})"><span class="ms-opt-dot" style="background:${strong}"></span><span>${escHtml(getChannelDisplayLabel(channel))}</span><span class="ms-opt-sub">${count} 則${hidden}</span></button>`;
   }).join('');

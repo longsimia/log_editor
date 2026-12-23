@@ -4313,11 +4313,11 @@ body.nm-hidden-view .txta{color:var(--txt-dark,var(--text))!important}
 body.nm-hidden-view .channel-cluster-vw .msg-row-noav{padding-left:16px}
 .avcol{flex-shrink:0;margin-top:5px}
 .avc{border-radius:50%;flex-shrink:0}
-.avc-img{width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit}
-#vw-av-menu{position:fixed;z-index:9100;min-width:150px;padding:4px;background:var(--topbar);border:1px solid var(--modal-border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none;font-size:13px}
-#vw-av-menu button{display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;color:var(--text);font:inherit;border-radius:5px;cursor:pointer}
-#vw-av-menu button:hover{background:var(--btn-hover,rgba(127,127,127,.15))}
-#vw-av-menu .vw-av-hint{padding:5px 10px 3px;font-size:11px;color:var(--sub);border-top:1px solid var(--modal-border);margin-top:3px}
+.avc-img{width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;cursor:zoom-in}
+#vw-av-pv{position:fixed;z-index:8900;display:none;padding:10px;background:var(--topbar);border:1px solid var(--modal-border);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.35);pointer-events:none}
+#vw-av-pv img{display:block;width:300px;height:300px;object-fit:contain;border-radius:8px;background:rgba(127,127,127,.15)}
+#vw-lb.vw-lb-av .vw-lb-card{padding:12px;background:var(--topbar);border:1px solid var(--modal-border);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+#vw-lb.vw-lb-av img{width:min(400px,calc(100vw - 64px))!important;height:min(400px,calc(100vw - 64px))!important;min-width:0!important;min-height:0!important;display:block;border-radius:8px!important;background:rgba(127,127,127,.15)}
 .avt{display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500}
 .bodycol{flex:1;min-width:0}
 .msg-row-noav .bodycol{padding-left:16px}
@@ -4412,7 +4412,7 @@ ${tocPanelHtml}
 </div>
 <!-- 閱覽版燈箱 -->
 <div id="vw-lb" onclick="_closeLb()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9000;align-items:center;justify-content:center;cursor:zoom-out">
-  <img src="" style="width:auto;height:auto;max-width:92vw;max-height:92vh;min-width:min(400px,90vw);min-height:min(200px,40vh);object-fit:contain;border-radius:4px;pointer-events:none;-webkit-user-drag:none" draggable="false" oncontextmenu="return false">
+  <div class="vw-lb-card"><img src="" style="width:auto;height:auto;max-width:92vw;max-height:92vh;min-width:min(400px,90vw);min-height:min(200px,40vh);object-fit:contain;border-radius:4px;pointer-events:none;-webkit-user-drag:none" draggable="false" oncontextmenu="return false"></div>
 </div>
 ${scriptOpen}
 ${tocJs}
@@ -4421,7 +4421,7 @@ function _vwMenu(){return document.getElementById('vw-mobile-menu');}
 function vwMenuToggle(){var m=_vwMenu();if(!m)return;if(typeof _pvDisplayClose==='function')_pvDisplayClose();m.classList.toggle('open');}
 function vwMenuClose(){var m=_vwMenu();if(m)m.classList.remove('open');}
 function _t(keepMenu){_d=!_d;document.body.setAttribute('data-theme',_d?'':'light');var s='${sun}',m='${moon}';document.getElementById('tth').innerHTML=_d?(s+'淺色'):(m+'深色');var menuLabel=document.getElementById('vw-theme-menu-label');if(menuLabel)menuLabel.textContent=_d?'淺色':'深色';window.parent.postMessage({type:'trpg-preview-theme',isDark:_d},'*');if(!keepMenu)vwMenuClose();}
-function _openLb(img){var lb=document.getElementById('vw-lb');var id=img.getAttribute('data-orig-id');var o=id&&document.getElementById('cgo-'+id);lb.style.display='flex';lb.querySelector('img').src=o?o.textContent.trim():img.src;}
+function _openLb(img){var lb=document.getElementById('vw-lb');var id=img.getAttribute('data-orig-id');var o=id&&document.getElementById('cgo-'+id);lb.classList.toggle('vw-lb-av',img.classList.contains('avc-img'));lb.style.display='flex';lb.querySelector('img').src=o?o.textContent.trim():img.src;}
 function _revealSp(overlay,src){overlay.style.display='none';var wrap=overlay.parentNode;var img=wrap.querySelector('img');img.style.filter='';img.style.cursor='zoom-in';img.onclick=function(){_openLb(this);};}
 function _closeLb(){var lb=document.getElementById('vw-lb');lb.style.display='none';lb.querySelector('img').src='';}
 document.addEventListener('mousedown',function(e){var wrap=document.getElementById('vw-mobile-menu-wrap');if(wrap&&!wrap.contains(e.target))vwMenuClose();var displayWrap=document.querySelector('.vw-display-wrap');if(displayWrap&&!displayWrap.contains(e.target)&&typeof _pvDisplayClose==='function')_pvDisplayClose();});
@@ -4496,45 +4496,29 @@ function _avToImg(){
   });
 }
 _avToImg();
-// 頭貼放大檢視：右鍵頭貼 → 自訂選單（Shift＋右鍵仍是瀏覽器原本的選單）；滑鼠停在頭貼上連按兩次 Ctrl 直接放大
-var _avHover=null,_avMenuImg=null,_lastCtrl=0;
-function _avMenu(){
-  var m=document.getElementById('vw-av-menu');
-  if(m)return m;
-  m=document.createElement('div');m.id='vw-av-menu';
-  m.innerHTML='<button type="button" data-act="zoom">放大檢視</button><button type="button" data-act="save">另存圖片</button><div class="vw-av-hint">Shift＋右鍵：瀏覽器選單<br>或停在頭貼上連按兩次 Ctrl 放大</div>';
-  m.addEventListener('click',function(e){
-    var b=e.target.closest('button');if(!b||!_avMenuImg)return;
-    if(b.getAttribute('data-act')==='zoom')_openLb(_avMenuImg);
-    else{var a=document.createElement('a');a.href=_avMenuImg.src;var nm=_avMenuImg.alt||'avatar';a.download=nm+(/webp/.test(_avMenuImg.src)?'.webp':'.png');document.body.appendChild(a);a.click();a.remove();}
-    _avMenuClose();
-  });
-  document.body.appendChild(m);return m;
+// 頭貼放大檢視：桌面版游標移到頭貼上顯示預覽，單擊開燈箱放大
+var _avPvOn=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+function _avPvEl(){
+  var el=document.getElementById('vw-av-pv');
+  if(!el){el=document.createElement('div');el.id='vw-av-pv';el.innerHTML='<img alt="">';document.body.appendChild(el);}
+  return el;
 }
-function _avMenuClose(){var m=document.getElementById('vw-av-menu');if(m)m.style.display='none';_avMenuImg=null;}
-document.addEventListener('contextmenu',function(e){
-  var img=e.target.closest&&e.target.closest('.avc-img');
-  if(!img||e.shiftKey){_avMenuClose();return;}
-  e.preventDefault();
-  _avMenuImg=img;var m=_avMenu();m.style.display='block';
-  var x=Math.min(e.clientX,innerWidth-m.offsetWidth-6),y=Math.min(e.clientY,innerHeight-m.offsetHeight-6);
-  m.style.left=Math.max(6,x)+'px';m.style.top=Math.max(6,y)+'px';
-});
+function _avPvShow(img){
+  var el=_avPvEl();el.querySelector('img').src=img.src;el.style.display='block';
+  var r=img.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,gap=12,pad=8;
+  var left=r.right+gap;if(left+w>innerWidth-pad)left=r.left-gap-w;if(left<pad)left=pad;
+  var top=Math.max(pad,Math.min(innerHeight-h-pad,r.top+r.height/2-h/2));
+  el.style.left=left+'px';el.style.top=top+'px';
+}
+function _avPvHide(){var el=document.getElementById('vw-av-pv');if(el)el.style.display='none';}
+if(_avPvOn){
+  document.addEventListener('mouseover',function(e){var img=e.target.closest&&e.target.closest('.avc-img');if(img)_avPvShow(img);});
+  document.addEventListener('mouseout',function(e){var img=e.target.closest&&e.target.closest('.avc-img');if(img&&!img.contains(e.relatedTarget))_avPvHide();});
+  window.addEventListener('scroll',_avPvHide,true);
+}
 document.addEventListener('click',function(e){
-  var m=document.getElementById('vw-av-menu');if(m&&m.style.display==='block'&&!m.contains(e.target))_avMenuClose();
-});
-window.addEventListener('scroll',_avMenuClose,true);
-document.addEventListener('mouseover',function(e){_avHover=(e.target.closest&&e.target.closest('.avc-img'))||null;});
-document.addEventListener('keydown',function(e){
-  if(e.key==='Escape')_avMenuClose();
-  if(e.key!=='Control'||e.repeat){if(e.key!=='Control')_lastCtrl=0;return;}
-  var now=Date.now();
-  if(now-_lastCtrl<450){
-    _lastCtrl=0;
-    var lb=document.getElementById('vw-lb');
-    if(lb&&lb.style.display==='flex')_closeLb();
-    else if(_avHover)_openLb(_avHover);
-  }else _lastCtrl=now;
+  var img=e.target.closest&&e.target.closest('.avc-img');
+  if(img){_avPvHide();_openLb(img);}
 });
 _markUnnamedRows();
 _markSpeakerBreaks();

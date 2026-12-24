@@ -4325,8 +4325,10 @@ body.nm-hidden-view .channel-cluster-vw .msg-row-noav{padding-left:16px}
 
 .nm{font-size:15px;font-weight:500;min-height:1.4em;display:inline-block}
 .txta{font-size:15px;color:var(--text);line-height:1.6}
-body:not(.nm-hidden-view) .msg-row.is-unnamed.unnamed-after-cluster .txta{padding-top:28px}
 body:not(.nm-hidden-view) .msg-row.is-unnamed.unnamed-loose .txta{padding-bottom:28px}
+/* 頻道區塊裡的無名訊息上方有空名稱列：最後一則下方補同樣高度；區塊後接無名訊息時，區塊上方也補同樣高度，讓區塊內外上下間距一致 */
+body:not(.nm-hidden-view) .channel-cluster-vw .msg-row.is-unnamed:last-child .txta{padding-bottom:23px}
+body:not(.nm-hidden-view) .channel-cluster-vw.next-unnamed{margin-top:23px}
 .txta p{margin:0;line-height:inherit;white-space:break-spaces}
 .txta p.page-center{display:block;width:calc(100% + var(--page-center-shift,54px));margin-left:calc(var(--page-center-shift,54px) * -1);text-align:center!important}
 .msg-row-noav .txta p.page-center{width:100%;margin-left:0}
@@ -4363,8 +4365,9 @@ ${previewAvCss}
   .txta{font-size:14px;line-height:1.7}
   .msg-row.speaker-break{padding-top:16px}
   body.nm-hidden-view .msg-row.speaker-break{padding-top:16px}
-  body:not(.nm-hidden-view) .msg-row.is-unnamed.unnamed-after-cluster .txta{padding-top:14px}
   body:not(.nm-hidden-view) .msg-row.is-unnamed.unnamed-loose .txta{padding-bottom:14px}
+  body:not(.nm-hidden-view) .channel-cluster-vw .msg-row.is-unnamed:last-child .txta{padding-bottom:26px}
+  body:not(.nm-hidden-view) .channel-cluster-vw.next-unnamed{margin-top:26px}
   body.nm-hidden-view .channel-cluster-vw{margin-top:18px;margin-bottom:20px}
   .msg-row:hover .pv-edit-inline,.msg-row:hover .pv-edit-floating{opacity:0;pointer-events:none}
   .msg-row.preview-actions-visible .pv-edit-inline{opacity:1;pointer-events:auto}
@@ -4443,11 +4446,10 @@ function _markUnnamedRows(){
   rows.forEach(function(row,idx){
     if(!row.classList.contains('is-unnamed')) return;
     row.classList.remove('unnamed-loose');
-    row.classList.remove('unnamed-after-cluster');
     var next=rows[idx+1];
     if(!next || !next.classList.contains('is-unnamed')) row.classList.add('unnamed-loose');
     var prevTop=row.previousElementSibling;
-    if(prevTop && prevTop.classList.contains('channel-cluster-vw')) row.classList.add('unnamed-after-cluster');
+    if(prevTop && prevTop.classList.contains('channel-cluster-vw')) prevTop.classList.add('next-unnamed');
   });
 }
 function _markSpeakerBreaks(){

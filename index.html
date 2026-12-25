@@ -93,7 +93,19 @@ body{background:var(--bg);font-family:var(--font);min-height:100vh;color:var(--t
 .msg.msg-active{z-index:61}
 .av-hidden .msg .av-wrap{display:none}
 .av-hidden .msg .body{margin-left:0;padding-left:16px}
-.nm-hidden .msg .hdr{display:none}
+.nm-hidden .msg .body{position:relative}
+/* 隱藏名字時：名字列收起，只留暗骰鍵，浮在內文左上方（不佔排版空間） */
+.nm-hidden .msg .hdr{position:absolute;left:0;bottom:100%;margin:0 0 2px;min-height:0;z-index:3;pointer-events:none}
+.nm-hidden .msg .hdr .nm{display:none}
+.nm-hidden .msg .hdr .sd-toggle{pointer-events:auto;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+/* 隱藏名字＋已是暗骰：「🎲暗骰」放在內文左邊，內文往右讓位 */
+.nm-hidden .msg[data-secret="1"] .body{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:start}
+.nm-hidden .msg[data-secret="1"] .hdr{position:static;grid-column:1;grid-row:1 / span 2;margin:calc((var(--fs) * 1.6 - 22px) / 2) 0 0;pointer-events:auto}
+.nm-hidden .msg[data-secret="1"] .hdr .sd-toggle{box-shadow:none}
+.nm-hidden .msg[data-secret="1"] .txt{grid-column:2;min-width:0}
+.nm-hidden .msg[data-secret="1"] .sd-cover{grid-column:2;min-width:0;margin-top:0}
+/* 第一則訊息上方要留位置給浮動的暗骰鍵，免得被頂部列蓋住 */
+.nm-hidden #fmt-bar + .msg,.nm-hidden #fmt-bar + .channel-cluster > .msg:first-child{padding-top:26px}
 .nm-hidden .msg .av-wrap,.nm-hidden .msg .txt{margin-top:0}
 .nm-hidden:not(.av-hidden) .msg .body{align-self:center}
 .nm-hidden:not(.av-hidden) .msg .txt{margin-bottom:0}
@@ -173,6 +185,28 @@ body{background:var(--bg);font-family:var(--font);min-height:100vh;color:var(--t
 .msg-actions{position:absolute;right:6px;top:3px;display:flex;flex-direction:column;gap:3px;opacity:0;transition:opacity .15s;z-index:40}
 .mac{width:22px;height:22px;border-radius:4px;border:none;background:var(--btn-bg);color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--font);transition:background .2s,color .2s}
 .mac:hover{background:var(--btn-hover);color:var(--text)}
+.sd-cover{display:none;position:relative;margin:2px 0 6px;padding:16px 10px 5px;border-left:3px solid #7d7e87;border-radius:0 6px 6px 0;background:#3d3e45}
+.sd-cover::before{content:attr(data-label);position:absolute;left:10px;top:2px;font-size:10px;line-height:14px;color:var(--sub);letter-spacing:.03em;font-family:var(--font)}
+.sd-cover:focus-within{background:#45464e;border-left-color:#9d9ea5}
+[data-theme="light"] .sd-cover{background:#eeeeef;border-left-color:#8f9097}
+[data-theme="light"] .sd-cover:focus-within{background:#e6e6e8;border-left-color:#70717a}
+.msg[data-secret="1"] .sd-cover{display:block}
+.sd-cover-in{font-size:var(--fs);color:var(--text);line-height:1.6;outline:none;min-height:1.6em;caret-color:var(--text)}
+.sd-cover-in p{margin:0;white-space:break-spaces}
+.sd-cover.is-empty .sd-cover-in{position:relative}
+.sd-cover.is-empty .sd-cover-in::before{content:attr(data-ph);position:absolute;left:0;top:0;color:var(--sub);opacity:.7;pointer-events:none}
+.sd-toggle{display:none;align-self:center;height:22px;min-width:22px;padding:0;border:none;border-radius:4px;background:var(--btn-bg);color:var(--sub);font-family:var(--font);cursor:pointer;align-items:center;justify-content:center;gap:3px;transition:background .2s,color .2s}
+.sd-toggle:hover{background:var(--btn-hover)}
+.sd-toggle .sd-ic{font-size:12px;line-height:1;display:block}
+.sd-toggle .sd-lb{display:none;font-size:11px;font-weight:500;line-height:1}
+.msg:hover .sd-toggle,.msg:focus-within .sd-toggle,.msg[data-secret="1"] .sd-toggle{display:inline-flex}
+.msg:not([data-secret="1"]) .sd-toggle .sd-ic{filter:grayscale(1);opacity:.55}
+.msg[data-secret="1"] .sd-toggle{padding:0 6px 0 5px;background:rgba(88,101,242,.18);color:#9aa4ff}
+.msg[data-secret="1"] .sd-toggle:hover{background:rgba(88,101,242,.28)}
+.msg[data-secret="1"] .sd-toggle .sd-lb{display:block}
+[data-theme="light"] .msg[data-secret="1"] .sd-toggle{color:#4752c4}
+body.ms-mode #wrap .msg:not([data-secret="1"]) .sd-toggle{display:none!important}
+body.ms-mode #wrap .sd-toggle{pointer-events:none}
 
 /* ── 格式工具列 ── */
 #fmt-bar{display:none;position:fixed;background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:8px;padding:4px 6px;gap:4px;align-items:center;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.3)}
@@ -271,20 +305,16 @@ input[type=file]{display:none}
 #new-msg-channel:focus{outline:none;border-color:var(--sub)}
 
 /* ── 頻道管理 ── */
-.channel-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--modal-border)}
-.channel-row{cursor:grab}
+.channel-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--modal-border);cursor:grab}
 .channel-row:last-child{border-bottom:none}
-.channel-row{align-items:flex-start}
-.channel-meta{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0}
 .channel-meta-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .channel-head{display:flex;flex-direction:column;gap:4px;min-width:0}
 .channel-subrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .channel-desc{width:100%;min-height:56px;font-size:12px;font-family:var(--font);background:var(--input-bg,#1e1f22);color:var(--text);border:1px solid var(--modal-border);border-radius:6px;padding:6px 8px;resize:vertical;outline:none;line-height:1.55}
 .channel-desc:focus{border-color:var(--sub)}
-.channel-toggle{align-self:flex-start;margin-top:0}
 .channel-color-wrap{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .channel-suggest{display:flex;flex-wrap:wrap;gap:6px;max-width:92px}
-.channel-meta{flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.channel-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
 .channel-name-btn{
   font-size:14px;font-weight:500;color:var(--text);background:none;border:none;padding:0;
   cursor:pointer;font-family:var(--font);border-bottom:1px solid transparent;transition:border-color .15s;
@@ -395,7 +425,7 @@ body.ms-mode:not(.ms-pick) .find-result-row .find-select,body.ms-mode:not(.ms-pi
 .cv-title{font-size:15px;font-weight:500;color:var(--text);margin-bottom:6px}
 .cv-desc{font-size:12px;color:var(--sub);line-height:1.7;margin-bottom:6px}
 .cv-empty{font-size:13px;color:var(--sub);padding:24px 0;text-align:center}
-.cv-row{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--modal-border)}
+.cv-row{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--modal-border)}
 .cv-row:last-child{border-bottom:none}
 .cv-thumb{width:52px;height:52px;border-radius:50%;object-fit:contain;background:var(--btn-bg);cursor:pointer;flex-shrink:0}
 .cv-field{flex:1;min-width:0}
@@ -405,7 +435,6 @@ body.ms-mode:not(.ms-pick) .find-result-row .find-select,body.ms-mode:not(.ms-pi
 .cv-uses{font-size:11px;color:var(--sub);margin-top:4px}
 .cv-icon-btn{width:40px;height:40px;border:none;border-radius:8px;background:transparent;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .cv-icon-btn:hover{background:var(--btn-hover);color:#ed4245}
-.cv-row{gap:8px}
 .cv-row .cv-field{margin-left:8px}
 .cv-thumb-col{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0}
 .cv-zoom-btn{display:none;width:36px;height:28px;border:none;padding:0;background:none;color:var(--sub);cursor:pointer;align-items:center;justify-content:center}
@@ -424,12 +453,10 @@ body.ms-mode:not(.ms-pick) .find-result-row .find-select,body.ms-mode:not(.ms-pi
 .cv-check.is-current,.cv-check.is-current:hover{color:var(--sub);opacity:.45;background:transparent;cursor:default}
 .cv-icon-placeholder{visibility:hidden}
 .cv-default-name{font-size:14px;color:var(--text);padding:5px 0;border-bottom:1px solid transparent}
-.variant-name-btn{max-width:100%;font-size:12px;color:var(--sub);background:none;border:none;border-bottom:1px solid transparent;padding:0;cursor:pointer;font-family:var(--font);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .15s,color .15s}
-.variant-name-btn:hover{color:var(--text);border-color:var(--sub)}
 .channel-sub{font-size:12px;color:var(--sub);display:block;min-width:0;flex:1}
 .channel-toggle{
   display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);white-space:nowrap;
-  margin-left:0;flex-shrink:0
+  margin-left:0;margin-top:0;flex-shrink:0;align-self:flex-start
 }
 
 /* upload page */
@@ -447,7 +474,7 @@ body.ms-mode:not(.ms-pick) .find-result-row .find-select,body.ms-mode:not(.ms-pi
 #toc-header span{font-size:12px;font-weight:500;color:var(--sub);letter-spacing:.05em;text-transform:uppercase}
 #toc-close{border:none;background:none;color:var(--sub);cursor:pointer;padding:0;margin-left:2px;display:flex;align-items:center}
 #toc-list{flex:1;overflow-y:auto;padding:6px 0;max-height:50vh}
-.toc-item{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 18px;cursor:grab;border-radius:6px;margin:0 6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.toc-item{display:flex;align-items:center;gap:6px;padding:5px 10px 5px calc(18px + var(--toc-ind,0px));cursor:grab;border-radius:6px;margin:0 6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .toc-item:hover{background:var(--hover)}
 .toc-item.toc-touch-dragging{opacity:.55;background:var(--hover)}
 .toc-drag{display:none}
@@ -457,6 +484,51 @@ body.ms-mode:not(.ms-pick) .find-result-row .find-select,body.ms-mode:not(.ms-pi
 .toc-label[contenteditable="true"]{cursor:text}
 .toc-label:focus{border-color:var(--sub)}
 .toc-del{border:none;background:none;color:var(--sub);cursor:pointer;font-size:13px;opacity:0;padding:0;line-height:1;flex-shrink:0}
+/* 目錄層級：章／節／小節 */
+.toc-item.toc-hidden{display:none}
+.toc-item.toc-drop-before{box-shadow:inset 0 2px 0 #5865f2}
+.toc-item.toc-drop-after{box-shadow:inset 0 -2px 0 #5865f2}
+.toc-lv1 .toc-label{font-weight:500;color:var(--text)}
+.toc-lv2 .toc-label{color:#adb2b9}
+.toc-lv3 .toc-label{color:#888c94;font-size:12.5px}
+[data-theme="light"] .toc-lv2 .toc-label{color:#57595f}
+[data-theme="light"] .toc-lv3 .toc-label{color:#7e8189}
+#toc-panel.toc-fold-on .toc-item{padding-left:calc(2px + var(--toc-ind,0px))}
+.toc-fold{display:none;width:20px;height:20px;flex-shrink:0;border:none;border-radius:4px;background:transparent;color:var(--sub);cursor:pointer;align-items:center;justify-content:center;padding:0}
+#toc-panel.toc-fold-on .toc-fold{display:flex}
+.toc-fold:hover{background:var(--btn-hover);color:var(--text)}
+.toc-fold svg{width:12px;height:12px;transition:transform .15s}
+.toc-item.toc-closed .toc-fold svg{transform:rotate(-90deg)}
+.toc-fold.none{visibility:hidden;pointer-events:none}
+.toc-lv-btns{display:none;gap:2px;flex-shrink:0}
+.toc-item:hover .toc-lv-btns,.toc-item.toc-editing .toc-lv-btns{display:flex}
+.toc-lv-btns button{width:20px;height:20px;border:none;border-radius:4px;background:var(--btn-bg);color:var(--sub);cursor:pointer;font-size:11px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.toc-lv-btns button:hover:not(:disabled){background:var(--btn-hover);color:var(--text)}
+.toc-lv-btns button:disabled{opacity:.3;cursor:default}
+#toc-mgr{border:none;background:none;color:var(--sub);font-size:12px;cursor:pointer;font-family:var(--font);padding:0 4px}
+#toc-all{border:none;background:none;color:var(--sub);font-size:12px;cursor:pointer;font-family:var(--font);width:20px;height:20px;padding:0;align-items:center;justify-content:center}
+#toc-mgr:hover,#toc-mgr.on,#toc-all:hover{color:var(--text)}
+/* 輸出時的目錄樣式（管理視窗） */
+#toc-mgr-win{position:fixed;left:0;top:0;width:max-content;min-width:250px;z-index:520;background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.35);display:none;font-family:var(--font);color:var(--text)}
+#toc-mgr-win.show{display:block}
+#toc-mgr-win .tm-head{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none;display:flex;align-items:center;padding:10px 12px 8px 14px;border-bottom:1px solid var(--modal-border);font-size:13px;font-weight:500}
+#toc-mgr-win .tm-head button{margin-left:auto;border:none;background:none;color:var(--sub);cursor:pointer;font-size:14px;line-height:1;padding:2px}
+#toc-mgr-win .tm-head button:hover{color:var(--text)}
+#toc-mgr-win .tm-body{padding:10px 14px 12px}
+#toc-mgr-win .tm-label{font-size:11px;color:var(--sub);margin:0 0 6px}
+#toc-mgr-win .tm-warn{white-space:nowrap;font-size:11px;color:var(--text);line-height:1.6;height:0;margin:0;overflow:hidden;visibility:hidden}
+#toc-mgr-win.disabled .tm-warn{height:auto;margin:0 0 8px;visibility:visible}
+#toc-mgr-win.disabled .tm-seg,#toc-mgr-win.disabled .tm-label{opacity:.4;pointer-events:none}
+#toc-mgr-win .tm-sub{margin:0 0 0 10px;padding-left:10px;border-left:2px solid var(--modal-border)}
+#toc-mgr-win .tm-sub .tm-seg{margin-bottom:0}
+.tm-seg{position:relative;display:flex;background:#232428;border-radius:9px;padding:3px;margin-bottom:10px;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+[data-theme="light"] .tm-seg{background:#e4e5e8;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.tm-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:7px;background:#4a4c53;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .42s cubic-bezier(.3,1.35,.5,1);will-change:transform}
+[data-theme="light"] .tm-thumb{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tm-seg.right .tm-thumb{transform:translateX(100%)}
+.tm-seg button{position:relative;z-index:1;flex:1;height:28px;border:none;background:none;color:var(--sub);font-size:12px;font-family:var(--font);cursor:pointer;transition:color .18s .12s}
+.tm-seg button.on{color:#f2f3f5;font-weight:500}
+[data-theme="light"] .tm-seg button.on{color:#1e1f22}
 .toc-item:hover .toc-del{opacity:1}
 #toc-actions{padding:8px 12px;border-top:1px solid var(--modal-border);display:flex;gap:6px;flex-shrink:0}
 #toc-actions button{flex:1;font-size:12px;padding:5px 0;border-radius:6px;border:none;cursor:pointer;font-family:var(--font)}
@@ -537,7 +609,8 @@ body.ms-mode:not(.ms-pick) .find-result-row .find-select,body.ms-mode:not(.ms-pi
   #toc-panel:hover:not(.toc-expanded){right:-10px;width:10px;background:var(--modal-border);border:none;box-shadow:none;cursor:pointer;border-radius:6px 0 0 6px}
   #toc-panel:hover:not(.toc-expanded) #toc-inner{opacity:0;pointer-events:none}
   .char-row-txtcolor.no-wrap{flex-wrap:nowrap}
-  .toc-item{padding:7px 10px;gap:8px;cursor:pointer}
+  .toc-item{padding:7px 10px 7px calc(10px + var(--toc-ind,0px));gap:8px;cursor:pointer}
+  #toc-panel.toc-fold-on .toc-item{padding-left:calc(2px + var(--toc-ind,0px))}
   #toc-header-actions{transform:translateX(-6px)}
   .toc-edit-btn{display:inline-flex;align-items:center;justify-content:center}
   .toc-label{cursor:pointer}
@@ -550,7 +623,7 @@ body.ms-mode:not(.ms-pick) .find-result-row .find-select,body.ms-mode:not(.ms-pi
 /* ── 多選訊息 ── */
 body.ms-mode #wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px))}
 body.ms-mode #wrap .msg,body.ms-mode #wrap .msg-divider,body.ms-mode #wrap .msg-cg{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding-left:48px!important;padding-right:44px!important}
-body.ms-mode #wrap .txt{pointer-events:none}
+body.ms-mode #wrap .txt,body.ms-mode #wrap .sd-cover-in{pointer-events:none}
 body.ms-mode #wrap .msg-actions,body.ms-mode #wrap .av-btn,body.ms-mode #wrap .cg-actions,body.ms-mode #wrap .cg-size-btns,body.ms-mode #fmt-bar{display:none!important}
 body.ms-mode #wrap .msg::before,body.ms-mode #wrap .msg-divider::before,body.ms-mode #wrap .msg-cg::before{content:"";position:absolute;left:14px;top:24px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid var(--sub);background:transparent center/14px no-repeat;pointer-events:none}
 body.ms-mode #wrap .msg-divider::before{top:50%;margin-top:-10px}
@@ -569,8 +642,8 @@ body.ms-pick #wrap .msg,body.ms-pick #wrap .msg-divider,body.ms-pick #wrap .msg-
 #ms-bar,#ms-pickbar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 20px);bottom:calc(16px + env(safe-area-inset-bottom, 0px));transform:translateY(calc(100% + 40px + env(safe-area-inset-bottom, 0px)));visibility:hidden;z-index:150;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;justify-content:center;padding:8px 10px;background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.35);font-family:var(--font);transition:transform .2s,visibility .2s}
 #ms-pickbar{z-index:151;border-color:#5865f2;font-size:13px;color:var(--text);gap:8px;padding:8px 12px;flex-wrap:wrap}
 body.ms-mode:not(.ms-pick) #ms-bar,body.ms-pick #ms-pickbar{transform:translateY(0);visibility:visible}
-#ms-bar button,#ms-pickbar button,#ms-pickbar select{height:34px;padding:0 12px;border:none;border-radius:8px;background:var(--btn-bg);color:var(--text);font-family:var(--font);font-size:13px;cursor:pointer;white-space:nowrap}
-#ms-pickbar button,#ms-pickbar select{height:32px;padding:0 10px}
+#ms-bar button{height:34px;padding:0 12px;border:none;border-radius:8px;background:var(--btn-bg);color:var(--text);font-family:var(--font);font-size:13px;cursor:pointer;white-space:nowrap}
+#ms-pickbar button,#ms-pickbar select{height:32px;padding:0 10px;border:none;border-radius:8px;background:var(--btn-bg);color:var(--text);font-family:var(--font);font-size:13px;cursor:pointer;white-space:nowrap}
 #ms-pickbar select{max-width:46vw}
 /* 跳到段落：桌面版用自製選單（往上展開），手機版用原生選單 */
 #ms-jump-dd{position:relative;display:none}
@@ -950,6 +1023,8 @@ body.ms-mode:not(.ms-pick) #ms-bar,body.ms-pick #ms-pickbar{transform:translateY
     <div id="toc-header">
       <span>目錄</span>
       <div id="toc-header-actions">
+        <button id="toc-all" type="button" onclick="tocToggleAll()" title="全收合" style="display:none"></button>
+        <button id="toc-mgr" type="button" onclick="toggleTocMgr(event)" title="輸出時的目錄樣式">管理</button>
         <button id="toc-clear" onclick="tocClearAll()" title="清除所有目錄條目" style="border:none;background:none;color:var(--sub);font-size:12px;cursor:pointer;font-family:var(--font);padding:0 4px">清除</button>
         <button id="toc-close" onclick="toggleToc()" style="color:var(--sub);margin-top:1px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a2 2 0 000-4H8a2 2 0 000 4h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></button>
       </div>
@@ -1099,7 +1174,6 @@ function setAvatarVisibility(visible){
   document.getElementById('wrap').classList.toggle('av-hidden', !_avVisible);
   syncHideMenuControls();
 }
-function toggleAvatarVisibility(){ setAvatarVisibility(!_avVisible); }
 
 // ── 名字顯示切換 ──
 let _nmVisible = true;
@@ -1125,21 +1199,26 @@ function setNameVisibility(visible){
   wrap.classList.toggle('nm-hidden', !_nmVisible);
   if(_nmVisible){
     // 恢復顯示名字：清除所有自訂內文顏色
-    document.querySelectorAll('.msg .txt').forEach(txt=>{ txt.style.color = ''; });
+    document.querySelectorAll('.msg .txt').forEach(txt=>setTxtColor(txt, ''));
   } else {
     // 隱藏名字：套用深 / 淺色分開的內文顏色
     const mode = getThemeMode();
     document.querySelectorAll('.msg').forEach(msg=>{
       const name = msg.dataset.name || '';
       const txt = msg.querySelector('.txt');
-      if(txt) txt.style.color = getTextThemeColor(name, mode) || '';
+      if(txt) setTxtColor(txt, getTextThemeColor(name, mode) || '');
     });
   }
   markSpeakerBreaksInEditor();
   syncHideMenuControls();
   if(readingPosition) scrollToStable(readingPosition, 'instant');
 }
-function toggleNameVisibility(){ setNameVisibility(!_nmVisible); }
+// 設定內文顏色；暗骰的「蓋住時顯示」跟著內文同色（隱藏名字時用角色內文顏色）
+function setTxtColor(txt, color){
+  txt.style.color = color;
+  const cover = txt.parentElement?.querySelector('.sd-cover-in');
+  if(cover) cover.style.color = color;
+}
 function markSpeakerBreaksInEditor(){
   const wrap = document.getElementById('wrap');
   if(!wrap) return;
@@ -1732,15 +1811,6 @@ function setActiveClusterForMsg(msg, active){
   if(cluster) cluster.classList.toggle('cluster-active', active);
 }
 
-function setTxtColorForChar(name, color){
-  // color='' 表示切換回 CSS 主題文字色（從 map 移除，讓 DOM 顯示空字串）
-  // color=具體色碼 表示自訂顏色（存入 map）
-  if(color !== ''){ txtColorMap[name] = color; } else { delete txtColorMap[name]; }
-  ensureTextThemeColors(name);
-  txtThemeColorMap[name].dark = color || getDefaultTextThemeColor('dark');
-  txtThemeColorMap[name].light = color || getDefaultTextThemeColor('light');
-  if(!_nmVisible) syncHiddenTextColors();
-}
 function setTxtThemeColorForChar(name, mode, color){
   ensureTextThemeColors(name);
   txtThemeColorMap[name][mode] = color;
@@ -1760,11 +1830,6 @@ function resetTxtThemeColorForChar(name){
   if(!_nmVisible) syncHiddenTextColors();
 }
 
-function resetAllTxtColor(){
-  Object.keys(txtColorMap).forEach(k=>delete txtColorMap[k]);
-  Object.keys(txtThemeColorMap).forEach(k=>delete txtThemeColorMap[k]);
-  document.querySelectorAll('.msg .txt').forEach(txt=>{ txt.style.color=''; });
-}
 
 // ── 主題 ──
 let isDark = true;
@@ -2169,17 +2234,8 @@ function syncHiddenTextColors(){
     const name = msg.dataset.name || '';
     const txt = msg.querySelector('.txt');
     if(!txt) return;
-    txt.style.color = getTextThemeColor(name, mode) || '';
+    setTxtColor(txt, getTextThemeColor(name, mode) || '');
   });
-}
-function buildVariantRowsHtml(name, variants){
-  if(!variants.length) return '';
-  return variants.map((v,vi)=>`
-    <div style="display:flex;align-items:center;gap:6px;margin-top:4px;padding:3px 0;border-top:1px dashed var(--modal-border)">
-      <img class="av-preview-thumb" src="${v.dataURL}" onclick="openVariantReplace('${esc(name)}',${vi})" style="width:26px;height:26px;border-radius:50%;object-fit:contain;cursor:pointer">
-      <div style="flex:1;min-width:0"><button type="button" class="variant-name-btn" title="點擊修改差分名稱" onclick="renameVariant('${esc(name)}',${vi},this)">${escHtml(v.label || '差分')}</button></div>
-      <button class="mbtn mbtn-danger" style="${CHAR_SUB_BTN_STYLE}" onclick="removeVariant('${esc(name)}',${vi})">刪</button>
-    </div>`).join('');
 }
 function buildCharacterAvatarHtml(name, color, avSrc, isTransparentAvatar, avClickFn, isAnon){
   const avStyle = avSrc
@@ -2477,27 +2533,6 @@ function confirmRemoveVariant(name, idx){
   });
 }
 
-function applyCharColor(name, color){
-  if(charData[name]) charData[name].color = color;
-  else charData[name] = {color, avatar:null};
-  ensureCharacterThemeColors(name);
-  if(!charThemeColorMap[name].dark) charThemeColorMap[name].dark = color;
-  if(!charThemeColorMap[name].light) charThemeColorMap[name].light = color;
-  // 更新所有該角色訊息的 data-color 和 .nm 顏色（無差分名字的則更新）
-  document.querySelectorAll(`.msg[data-name="${CSS.escape(name)}"]`).forEach(m=>{
-    if(!m.dataset.nameVariant) {
-      m.dataset.color = color;
-      m.querySelector('.nm').style.color = color;
-    }
-    // 無頭貼圖的 av 也更新底色
-    const av = m.querySelector('.av');
-    if(!av.querySelector('img') && m.dataset.avatarMode !== 'transparent'){
-      av.style.background = color;
-      av.style.color = lumColor(color);
-    }
-  });
-  syncCharacterNameColors();
-}
 function applyCharThemeColor(name, mode, color){
   ensureCharacterThemeColors(name);
   charThemeColorMap[name][mode] = color;
@@ -2694,24 +2729,6 @@ function promptAddVariant(name){
   });
 }
 
-function renameVariant(name, idx, btn){
-  const variant = charData[name]?.variants?.[idx];
-  if(!variant) return;
-  openTextPrompt({
-    title:'修改差分名稱',
-    label:`${name} 的差分名稱：`,
-    value:variant.label || '',
-    placeholder:'例：笑顏、哭臉',
-    onConfirm(next){
-      const trimmed = String(next || '').trim();
-      if(!trimmed || trimmed === variant.label) return;
-      variant.label = trimmed;
-      if(btn && btn.isConnected) btn.textContent = trimmed; // 就地更新，避免重繪讓列表跳回頂端
-      else openCharManager();
-      markAutosaveDirty();
-    }
-  });
-}
 // ── 頭貼放大預覽（滑鼠移入縮圖；觸控裝置點一下顯示、點其他地方關閉） ──
 let _avPreviewTarget = null;
 function getAvPreviewEl(){
@@ -2732,7 +2749,7 @@ function showAvPreview(thumb){
   el.querySelector('img').src = src;
   const label = thumb.dataset.previewLabel
     || thumb.parentElement?.querySelector('.variant-name-input')?.value
-    || thumb.parentElement?.querySelector('.variant-name-btn, .var-label')?.textContent
+    || thumb.parentElement?.querySelector('.var-label')?.textContent
     || '';
   el.querySelector('span').textContent = label.trim();
   el.classList.add('show');
@@ -2903,6 +2920,19 @@ function attachMsgHandlers(msg){
   btnAfter.className='mac'; btnAfter.title='在下方插入'; btnAfter.textContent='↓+';
   btnAfter.onclick=e=>{ e.stopPropagation(); openAddMsg(msg,'after'); };
   actions.append(btnBefore, btnAfter, btnCopy, btnDel);
+  if(msg.dataset.secret === '1') ensureSecretCover(msg);
+  // 暗骰切換鍵：放在角色名字旁，游標移上訊息或編輯內文時才出現
+  const hdrEl = msg.querySelector('.hdr');
+  if(hdrEl && !hdrEl.querySelector('.sd-toggle')){
+    const btnSecret = document.createElement('button');
+    btnSecret.type = 'button';
+    btnSecret.className = 'sd-toggle';
+    btnSecret.innerHTML = '<span class="sd-ic">🎲</span><span class="sd-lb">暗骰</span>';
+    btnSecret.title = msg.dataset.secret==='1' ? '取消暗骰' : '標記為暗骰';
+    btnSecret.addEventListener('mousedown', e=>e.preventDefault()); // 編輯內文時點它不會讓游標離開
+    btnSecret.onclick = e=>{ e.stopPropagation(); toggleSecretDice(msg); };
+    hdrEl.appendChild(btnSecret);
+  }
   if(!msg._clusterHoverBound){
     msg.addEventListener('mouseenter', ()=>setActiveClusterForMsg(msg, true));
     msg.addEventListener('mouseleave', ()=>setActiveClusterForMsg(msg, false));
@@ -2913,9 +2943,9 @@ function attachMsgHandlers(msg){
   msg.draggable = true;
   msg.addEventListener('dragstart', e=>{
     // 若游標在 .txt 內（contenteditable 被激活），禁止拖曳
-    if(e.target.closest('.txt')) return;
+    if(e.target.closest('.txt,.sd-cover-in')) return;
     const ae = document.activeElement;
-    if(ae && ae.closest?.('.txt')) { e.preventDefault(); return; }
+    if(ae && ae.closest?.('.txt,.sd-cover-in')) { e.preventDefault(); return; }
     _msgDragSrc = msg;
     setTimeout(()=>msg.classList.add('dragging'), 0);
     e.dataTransfer.effectAllowed = 'move';
@@ -2994,6 +3024,7 @@ function copyMsg(msg){
   // 移除操作按鈕
   clone.querySelector('.msg-actions')?.remove();
   clone.querySelector('.av-btn')?.remove();
+  clone.querySelector('.sd-toggle')?.remove();
   // 指派新的 idx
   const allMsgs = [...document.querySelectorAll('.msg')];
   const maxIdx = allMsgs.reduce((m,el)=>Math.max(m, parseInt(el.dataset.idx)||0), 0);
@@ -3012,7 +3043,6 @@ document.querySelectorAll('.msg').forEach(attachMsgHandlers);
 const fmtBar = document.getElementById('fmt-bar');
 const fmtColorPanel = document.getElementById('fmt-color-panel');
 const fmtLinkPanel = document.getElementById('fmt-link-panel');
-let fmtHideTimer = null;
 let _fmtColorRange = null;
 let _fmtLinkRange = null;
 let _fmtLinkEditTarget = null;
@@ -3033,7 +3063,7 @@ function isRangeInsideTxt(range){
   const node = range.commonAncestorContainer.nodeType===3
     ? range.commonAncestorContainer.parentElement
     : range.commonAncestorContainer;
-  return !!node?.closest?.('.txt');
+  return !!node?.closest?.('.txt,.sd-cover-in');
 }
 function normalizeHexColor(hex){
   const raw = String(hex||'').trim().replace(/^#/,'').replace(/[^0-9a-f]/gi,'');
@@ -3165,7 +3195,7 @@ function showFmtBar(){
   }
   const range = sel.getRangeAt(0);
   const inTxt = isRangeInsideTxt(range)
-    ? (range.commonAncestorContainer.nodeType===3 ? range.commonAncestorContainer.parentElement.closest('.txt') : range.commonAncestorContainer.closest?.('.txt'))
+    ? (range.commonAncestorContainer.nodeType===3 ? range.commonAncestorContainer.parentElement.closest('.txt,.sd-cover-in') : range.commonAncestorContainer.closest?.('.txt,.sd-cover-in'))
     : null;
   if(!inTxt){ hideFmtUi(); return; }
   const ps = getSelectedParagraphsInRange(range, inTxt);
@@ -3426,8 +3456,8 @@ function getSelectedTextParagraphs(){
   if(!sel||sel.isCollapsed) return [];
   const range = sel.getRangeAt(0);
   const txt = range.commonAncestorContainer.nodeType===3
-    ? range.commonAncestorContainer.parentElement.closest('.txt')
-    : range.commonAncestorContainer.closest?.('.txt');
+    ? range.commonAncestorContainer.parentElement.closest('.txt,.sd-cover-in')
+    : range.commonAncestorContainer.closest?.('.txt,.sd-cover-in');
   if(!txt) return [];
   return getSelectedParagraphsInRange(range, txt);
 }
@@ -3625,8 +3655,8 @@ function fmtStrike(){
   if(!sel || sel.isCollapsed) return;
   const range = sel.getRangeAt(0);
   const inTxt = range.commonAncestorContainer.nodeType===3
-    ? range.commonAncestorContainer.parentElement.closest('.txt')
-    : range.commonAncestorContainer.closest?.('.txt');
+    ? range.commonAncestorContainer.parentElement.closest('.txt,.sd-cover-in')
+    : range.commonAncestorContainer.closest?.('.txt,.sd-cover-in');
   if(!inTxt) return;
   document.execCommand('strikeThrough', false, null);
   hideFmtUi();
@@ -3639,7 +3669,7 @@ document.addEventListener('keydown', e=>{
     const sel = window.getSelection();
     const inTxt = sel && sel.rangeCount && (()=>{ 
       const n = sel.getRangeAt(0).commonAncestorContainer;
-      return (n.nodeType===3?n.parentElement:n).closest?.('.txt');
+      return (n.nodeType===3?n.parentElement:n).closest?.('.txt,.sd-cover-in');
     })();
     if(inTxt){
       if(e.key==='b'||e.key==='B'){ e.preventDefault(); fmt('bold'); return; }
@@ -3660,8 +3690,8 @@ document.addEventListener('keydown', e=>{
   const range=sel.getRangeAt(0);
   if(!range.collapsed) return;
   const txt=range.startContainer.nodeType===3
-    ?range.startContainer.parentElement.closest('.txt')
-    :range.startContainer.closest?.('.txt');
+    ?range.startContainer.parentElement.closest('.txt,.sd-cover-in')
+    :range.startContainer.closest?.('.txt,.sd-cover-in');
   if(!txt) return;
   const node=range.startContainer, offset=range.startOffset;
   if(node.nodeType===3 && offset===0){
@@ -3693,7 +3723,7 @@ function resizeAvatar(msg){
   if(!av||!hdr||!txt){ msg?.style?.setProperty('--page-center-shift','54px'); return; }
   const firstP=txt.querySelector('p')||txt.firstElementChild;
   if(!firstP){ msg.style.setProperty('--page-center-shift','54px'); return; }
-  const hdrH=hdr.getBoundingClientRect().height;
+  const hdrH=hdr.closest('.nm-hidden') ? 0 : hdr.getBoundingClientRect().height;
   const style=window.getComputedStyle(firstP);
   const lineH=parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.6;
   const total=Math.round(hdrH+3+lineH);
@@ -3710,7 +3740,7 @@ function resizeAvatarList(msgs){
     const txt=msg.querySelector('.txt');
     const firstP = txt && (txt.querySelector('p')||txt.firstElementChild);
     if(!av||!hdr||!firstP){ jobs.push({msg}); return; }
-    const hdrH=hdr.getBoundingClientRect().height;
+    const hdrH=hdr.closest('.nm-hidden') ? 0 : hdr.getBoundingClientRect().height;
     const style=window.getComputedStyle(firstP);
     const lineH=parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.6;
     jobs.push({msg, av, total:Math.round(hdrH+3+lineH)});
@@ -3887,7 +3917,8 @@ function serializeEditorFlowHtml(opts={}){
   unwrapChannelClusters(clone);
   clone.querySelector('#topbar')?.remove();
   clone.querySelector('#fmt-bar')?.remove();
-  clone.querySelectorAll('.msg-actions,.av-btn,.ms-slot').forEach(el=>el.remove());
+  clone.querySelectorAll('.msg-actions,.av-btn,.sd-toggle,.ms-slot').forEach(el=>el.remove());
+  clone.querySelectorAll('.sd-cover').forEach(box=>{ if(isSecretCoverEmpty(box.querySelector('.sd-cover-in'))) box.remove(); });
   clone.querySelectorAll('.ms-sel,.ms-dragging').forEach(el=>el.classList.remove('ms-sel','ms-dragging'));
   clone.querySelectorAll('[style*="contain-intrinsic-size"]').forEach(el=>{ el.style.removeProperty('contain-intrinsic-size'); if(!el.getAttribute('style')) el.removeAttribute('style'); });
   clone.querySelectorAll('[data-divider-ready]').forEach(el=>el.removeAttribute('data-divider-ready'));
@@ -3897,7 +3928,7 @@ function serializeEditorFlowHtml(opts={}){
     clone.querySelectorAll('.msg-active,.dragging,.drag-over-top,.drag-over-bot,.preview-jump').forEach(el=>{
       el.classList.remove('msg-active','dragging','drag-over-top','drag-over-bot','preview-jump');
     });
-    clone.querySelectorAll('[contenteditable="true"]:not(.txt)').forEach(el=>el.setAttribute('contenteditable','false'));
+    clone.querySelectorAll('[contenteditable="true"]:not(.txt):not(.sd-cover-in)').forEach(el=>el.setAttribute('contenteditable','false'));
   }
   clone.querySelectorAll('.msg').forEach(msg=>{
     setCloneAvatarPlaceholder(msg);
@@ -3991,8 +4022,11 @@ function buildReadOnlyEditorMeta(title, opts={}){
     msgAvatarMap,
     tocItems: tocItems.map(item=>({
       label: item.label || '',
-      idx: item.msgEl?.dataset?.idx || ''
+      idx: item.msgEl?.dataset?.idx || '',
+      level: tocLevel(item),
+      closed: !!item.closed
     })),
+    tocCfg: {...tocCfg},
     charData: charMeta,
     txtColorMap: Object.fromEntries(Object.entries(txtColorMap).filter(([name])=>visibleNames.has(name))),
     txtThemeColorMap: Object.fromEntries(Object.entries(txtThemeColorMap).filter(([name])=>visibleNames.has(name))),
@@ -4125,7 +4159,13 @@ function buildReadOnlyViewMsgRow(el, ctx){
   const nameDark = el.dataset.nameColorDark || color;
   const nameLight = el.dataset.nameColorLight || nameDark;
   const nameColor = isDark ? nameDark : nameLight;
-  const txtHtml = (el.querySelector('.txt')||{}).innerHTML||'';
+  const rawTxtHtml = (el.querySelector('.txt')||{}).innerHTML||'';
+  // 暗骰：先顯示「Secret dice 🎲」，點一下顯示骰子結果，再點一下蓋回去
+  const coverEl = el.querySelector('.sd-cover-in');
+  const coverHtml = coverEl && !isSecretCoverEmpty(coverEl) ? coverEl.innerHTML : '';
+  const txtHtml = el.dataset.secret === '1'
+    ? `<span class="sd" onclick="_sdToggle(this)">${coverHtml ? `<span class="sd-chip sd-chip-custom">${coverHtml}</span>` : '<span class="sd-chip">Secret dice 🎲</span>'}<span class="sd-real">${rawTxtHtml}</span></span>`
+    : rawTxtHtml;
   const info = msgMeta.get(el);
   const s = info ? info.size : '40px';
   const avEl = (info && info.cls
@@ -4247,7 +4287,20 @@ function buildReadOnlyHtml(previewMode=false){
 #toc-actions .toc-mini-btn{border:none;background:transparent;color:var(--sub);cursor:pointer;font-size:13px;line-height:1;padding:0;opacity:.65}
 #toc-actions .toc-mini-btn:hover{opacity:1}
 #toc-list{overflow-y:auto;padding:6px 0;max-height:60vh}
-.toc-item{padding:6px 14px;cursor:pointer;font-size:13px;color:var(--text);border-radius:6px;margin:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc-item{padding:6px 14px 6px calc(14px + var(--toc-ind,0px));cursor:pointer;font-size:13px;color:var(--text);border-radius:6px;margin:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc-item.toc-lv1{font-weight:500}
+.toc-item.toc-lv2{color:#adb2b9}
+.toc-item.toc-lv3{color:#888c94;font-size:12.5px}
+[data-theme=light] .toc-item.toc-lv2{color:#57595f}
+[data-theme=light] .toc-item.toc-lv3{color:#7e8189}
+.toc-row{display:flex;align-items:center;margin:0 6px 0 8px}
+.toc-row.toc-hidden{display:none}
+.toc-row .toc-item{flex:1;min-width:0;margin:0;padding-left:calc(4px + var(--toc-ind,0px))}
+.toc-fold{width:20px;height:20px;flex-shrink:0;border:none;border-radius:4px;background:transparent;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.toc-fold:hover{background:var(--hover);color:var(--text)}
+.toc-fold svg{width:12px;height:12px;transition:transform .15s}
+.toc-row.toc-closed .toc-fold svg{transform:rotate(-90deg)}
+.toc-fold.none{visibility:hidden;pointer-events:none}
 .toc-item:hover{background:var(--hover)}
 `:'';
 
@@ -4314,6 +4367,13 @@ body.nm-hidden-view .channel-cluster-vw .msg-row-noav{padding-left:16px}
 .avcol{flex-shrink:0;margin-top:5px}
 .avc{border-radius:50%;flex-shrink:0}
 .avc-img{width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit;cursor:zoom-in}
+.sd{cursor:pointer}
+.sd-chip{user-select:none;-webkit-user-select:none}
+.sd-chip-custom{display:inline-block;max-width:100%;vertical-align:top}
+.sd .sd-real{display:none}
+.sd.open .sd-chip{display:none}
+.sd.open .sd-real{display:inline-block;max-width:100%;vertical-align:top;background:#3d3e45;border-radius:6px;padding:1px 10px}
+[data-theme=light] .sd.open .sd-real{background:#eeeeef}
 #vw-av-pv{position:fixed;z-index:8900;display:none;padding:10px;background:var(--topbar);border:1px solid var(--modal-border);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.35);pointer-events:none}
 #vw-av-pv img{display:block;width:300px;height:300px;object-fit:contain;border-radius:8px;background:rgba(127,127,127,.15)}
 #vw-lb.vw-lb-av .vw-lb-card{padding:12px;background:var(--topbar);border:1px solid var(--modal-border);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
@@ -4426,6 +4486,7 @@ function vwMenuClose(){var m=_vwMenu();if(m)m.classList.remove('open');}
 function _t(keepMenu){_d=!_d;document.body.setAttribute('data-theme',_d?'':'light');var s='${sun}',m='${moon}';document.getElementById('tth').innerHTML=_d?(s+'淺色'):(m+'深色');var menuLabel=document.getElementById('vw-theme-menu-label');if(menuLabel)menuLabel.textContent=_d?'淺色':'深色';window.parent.postMessage({type:'trpg-preview-theme',isDark:_d},'*');if(!keepMenu)vwMenuClose();}
 function _openLb(img){var lb=document.getElementById('vw-lb');var id=img.getAttribute('data-orig-id');var o=id&&document.getElementById('cgo-'+id);lb.classList.toggle('vw-lb-av',img.classList.contains('avc-img'));lb.style.display='flex';lb.querySelector('img').src=o?o.textContent.trim():img.src;}
 function _revealSp(overlay,src){overlay.style.display='none';var wrap=overlay.parentNode;var img=wrap.querySelector('img');img.style.filter='';img.style.cursor='zoom-in';img.onclick=function(){_openLb(this);};}
+function _sdToggle(el){var sel=window.getSelection&&getSelection();if(sel&&String(sel).trim()&&el.contains(sel.anchorNode))return;el.classList.toggle('open');}
 function _closeLb(){var lb=document.getElementById('vw-lb');lb.style.display='none';lb.querySelector('img').src='';}
 document.addEventListener('mousedown',function(e){var wrap=document.getElementById('vw-mobile-menu-wrap');if(wrap&&!wrap.contains(e.target))vwMenuClose();var displayWrap=document.querySelector('.vw-display-wrap');if(displayWrap&&!displayWrap.contains(e.target)&&typeof _pvDisplayClose==='function')_pvDisplayClose();});
 document.addEventListener('touchstart',function(e){var wrap=document.getElementById('vw-mobile-menu-wrap');if(wrap&&!wrap.contains(e.target))vwMenuClose();var displayWrap=document.querySelector('.vw-display-wrap');if(displayWrap&&!displayWrap.contains(e.target)&&typeof _pvDisplayClose==='function')_pvDisplayClose();},{passive:true});
@@ -4783,7 +4844,6 @@ function attachCGHandlers(div){
 
 
 // ── CG 尺寸切換 ──
-const CG_SIZES = [0.25, 0.5, 1]; // S M L
 
 function setCGSize(btn, ratio){
   const cgWrap = btn.closest('.cg-wrap');
@@ -4847,7 +4907,149 @@ document.addEventListener('keydown', e => {
 // ════════════════════════
 // 目錄系統
 // ════════════════════════
-let tocItems = []; // [{label, msgEl}]
+let tocItems = []; // [{label, msgEl, level, closed}]
+// 輸出時的目錄樣式：fold＝第一層有沒有收合鍵、open＝閱覽版打開時全展開（false＝全收合）
+const TOC_CFG_DEFAULT = {fold:false, open:true};
+let tocCfg = {...TOC_CFG_DEFAULT};
+const TOC_INDENT = 16, TOC_MAX_LEVEL = 3;
+const TOC_CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const TOC_ICO_EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>';
+const TOC_ICO_COLLAPSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><path d="M7 20l5-5 5 5M7 4l5 5 5-5"/></svg>';
+function tocLevel(it){ return Math.max(1, Math.min(TOC_MAX_LEVEL, parseInt(it?.level, 10) || 1)); }
+// 第一項固定是第 1 層；每一項最多只能比上一項多一層
+function tocFixLevels(){ tocItems.forEach((it, i)=>{ const max = i ? Math.min(TOC_MAX_LEVEL, tocLevel(tocItems[i-1]) + 1) : 1; it.level = Math.min(tocLevel(it), max); }); }
+function tocBlockEnd(i){ let j = i + 1; const lv = tocLevel(tocItems[i]); while(j < tocItems.length && tocLevel(tocItems[j]) > lv) j++; return j; }
+function tocHasKids(i){ return i + 1 < tocItems.length && tocLevel(tocItems[i+1]) > tocLevel(tocItems[i]); }
+function tocHasLevels(){ return tocItems.some(it=>tocLevel(it) > 1); }
+function tocFoldOn(){ return !!tocCfg.fold && tocHasLevels(); }
+// 調整層級：底下的子項目一起移動
+function tocShiftLevel(i, dir){
+  const it = tocItems[i]; if(!it) return false;
+  const max = i ? Math.min(TOC_MAX_LEVEL, tocLevel(tocItems[i-1]) + 1) : 1;
+  const next = tocLevel(it) + dir;
+  if(next < 1 || next > max) return false;
+  const end = tocBlockEnd(i);
+  for(let k = i; k < end; k++) tocItems[k].level = Math.max(1, Math.min(TOC_MAX_LEVEL, tocLevel(tocItems[k]) + dir));
+  return true;
+}
+// 搬移一整段（章連同底下的節）；不能插進別章（節）的子項目之間，會往後推到那一章最後面
+function tocSnapDropPos(fromIdx, pos){
+  const lv = tocLevel(tocItems[fromIdx]);
+  while(pos < tocItems.length && tocLevel(tocItems[pos]) > lv) pos++;
+  return pos;
+}
+function tocMoveBlock(fromIdx, pos){
+  const end = tocBlockEnd(fromIdx);
+  if(pos >= fromIdx && pos <= end) return false;
+  const moved = tocItems.splice(fromIdx, end - fromIdx);
+  tocItems.splice(pos > fromIdx ? pos - moved.length : pos, 0, ...moved);
+  return true;
+}
+function tocAnyOpen(){ return tocItems.some((it, i)=>tocLevel(it) === 1 && tocHasKids(i) && !it.closed); }
+function tocToggleAll(){
+  const close = tocAnyOpen();
+  tocItems.forEach(it=>{ if(tocLevel(it) === 1) it.closed = close; });
+  renderToc();
+}
+function syncTocAllBtn(){
+  const btn = document.getElementById('toc-all');
+  if(!btn) return;
+  const on = tocFoldOn();
+  btn.style.display = on ? 'inline-flex' : 'none';
+  const anyOpen = tocAnyOpen();
+  btn.innerHTML = anyOpen ? TOC_ICO_COLLAPSE : TOC_ICO_EXPAND;
+  btn.title = anyOpen ? '全收合' : '全展開';
+}
+function clearTocDropMarks(){ document.querySelectorAll('#toc-list .toc-item').forEach(el=>el.classList.remove('toc-drop-before','toc-drop-after')); }
+function showTocDropMark(pos){
+  clearTocDropMarks();
+  const rows = [...document.querySelectorAll('#toc-list .toc-item')];
+  if(pos < rows.length && !rows[pos].classList.contains('toc-hidden')){ rows[pos].classList.add('toc-drop-before'); return; }
+  let k = pos - 1;
+  while(k >= 0 && rows[k].classList.contains('toc-hidden')) k--;
+  if(k >= 0) rows[k].classList.add('toc-drop-after');
+}
+// ── 管理視窗 ──
+function getTocMgrWin(){
+  let win = document.getElementById('toc-mgr-win');
+  if(win) return win;
+  win = document.createElement('div');
+  win.id = 'toc-mgr-win';
+  win.innerHTML = `<div class="tm-head">輸出時的目錄樣式<button type="button" title="關閉" onclick="closeTocMgr()">✕</button></div>
+    <div class="tm-body">
+      <p class="tm-warn">目前只有一層目錄，輸出時會照一般目錄顯示。</p>
+      <p class="tm-label">一層目錄摺疊鈕</p>
+      <div class="tm-seg" data-key="fold"><span class="tm-thumb"></span><button type="button" data-v="0">無</button><button type="button" data-v="1">有</button></div>
+      <div class="tm-sub">
+        <p class="tm-label">閱覽版打開時</p>
+        <div class="tm-seg" data-key="open"><span class="tm-thumb"></span><button type="button" data-v="1">全展開</button><button type="button" data-v="0">全收合</button></div>
+      </div>
+    </div>`;
+  document.body.appendChild(win);
+  win.querySelectorAll('.tm-seg button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.closest('.tm-seg').dataset.key;
+      const val = btn.dataset.v === '1';
+      if(tocCfg[key] === val) return;
+      tocCfg[key] = val;
+      // 切換收合設定時，編輯器的目錄也跟著全展開／全收合
+      if(tocCfg.fold) tocItems.forEach(it=>{ if(tocLevel(it) === 1) it.closed = !tocCfg.open; });
+      renderToc();
+      if(typeof markAutosaveDirty === 'function') markAutosaveDirty();
+    });
+  });
+  // 拖曳標題列移動視窗
+  attachPointerDrag(win.querySelector('.tm-head'), {
+    target: win,
+    canStart: e=>!e.target.closest('button'),
+    onMove: (x, y)=>{
+      win.style.left = Math.max(0, Math.min(window.innerWidth - win.offsetWidth, x)) + 'px';
+      win.style.top = Math.max(0, Math.min(window.innerHeight - 40, y)) + 'px';
+      win._placed = true;
+    }
+  });
+  return win;
+}
+function setTocSeg(seg, val){
+  const btns = seg.querySelectorAll('button');
+  const right = btns[1].dataset.v === val;
+  const was = seg.classList.contains('right');
+  btns.forEach(b=>b.classList.toggle('on', b.dataset.v === val));
+  seg.classList.toggle('right', right);
+  // 移動途中滑塊稍微拉長，到位後回彈
+  if(seg._init && was !== right){
+    seg.querySelector('.tm-thumb').animate?.([{scale:'1 1'},{scale:'1.14 .92',offset:.35},{scale:'.97 1.02',offset:.75},{scale:'1 1'}],{duration:420,easing:'ease-out'});
+  }
+  seg._init = true;
+}
+function syncTocMgr(){
+  const win = document.getElementById('toc-mgr-win');
+  const btn = document.getElementById('toc-mgr');
+  const open = !!win?.classList.contains('show');
+  btn?.classList.toggle('on', open);
+  if(!win) return;
+  win.classList.toggle('disabled', !tocHasLevels());
+  setTocSeg(win.querySelector('.tm-seg[data-key="fold"]'), tocCfg.fold ? '1' : '0');
+  setTocSeg(win.querySelector('.tm-seg[data-key="open"]'), tocCfg.open ? '1' : '0');
+  win.querySelector('.tm-sub').style.display = tocCfg.fold ? '' : 'none';
+}
+function toggleTocMgr(e){
+  e?.stopPropagation();
+  const win = getTocMgrWin();
+  const show = !win.classList.contains('show');
+  win.classList.toggle('show', show);
+  if(show){
+    syncTocMgr();
+    if(!win._placed){
+      const r = document.getElementById('toc-mgr').getBoundingClientRect();
+      const w = win.offsetWidth;
+      win.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w + 40)) + 'px';
+      win.style.top = Math.min(window.innerHeight - 60, r.bottom + 10) + 'px';
+    }
+  }
+  syncTocMgr();
+}
+function closeTocMgr(){ document.getElementById('toc-mgr-win')?.classList.remove('show'); syncTocMgr(); }
 let tocDragIdx = null;
 let tocTouchHoldTimer = null;
 let tocTouchDragState = null;
@@ -4916,7 +5118,10 @@ function updateTocPanelWidth(){
     const editW = editBtn ? Math.ceil(editBtn.getBoundingClientRect().width || 0) : 0;
     const dragW = drag ? Math.ceil(drag.getBoundingClientRect().width || 0) : 0;
     const delW = del ? Math.ceil(del.getBoundingClientRect().width || 0) : 0;
-    widest = Math.max(widest, labelW + editW + dragW + delW + 42);
+    const foldEl = item.querySelector('.toc-fold');
+    const foldW = foldEl && getComputedStyle(foldEl).display !== 'none' ? 20 + 6 - 16 : 0; // 收合鍵 20px＋間距，扣掉改小的左邊距
+    const indW = (tocLevel(tocItems[+item.dataset.tocIdx]) - 1) * TOC_INDENT;
+    widest = Math.max(widest, labelW + editW + dragW + delW + foldW + indW + 42);
   });
   const desired = Math.max(minW, Math.min(maxW, widest));
   panel.style.setProperty('--toc-panel-w', desired + 'px');
@@ -4968,11 +5173,8 @@ function finishTocTouchDrag(applyMove){
   if(!applyMove || !state) return;
   let {sourceIndex, targetIndex, insertAfter} = state;
   if(sourceIndex === targetIndex) return;
-  const [moved] = tocItems.splice(sourceIndex, 1);
-  if(sourceIndex < targetIndex) targetIndex -= 1;
-  const insertIndex = targetIndex + (insertAfter ? 1 : 0);
-  tocItems.splice(insertIndex, 0, moved);
-  renderToc();
+  const pos = tocSnapDropPos(sourceIndex, targetIndex + (insertAfter ? 1 : 0));
+  if(tocMoveBlock(sourceIndex, pos)) renderToc();
 }
 function selectEditableText(el){
   const range = document.createRange();
@@ -5008,26 +5210,50 @@ function syncTocInteractionMode(){
 function renderToc(){
   const list = document.getElementById('toc-list');
   if(!list) return;
+  tocFixLevels();
+  const foldOn = tocFoldOn();
+  document.getElementById('toc-panel')?.classList.toggle('toc-fold-on', foldOn);
   list.innerHTML = '';
+  let hideUntil = -1;
   tocItems.forEach((item, i) => {
+    const lv = tocLevel(item);
     const div = document.createElement('div');
-    div.className = 'toc-item';
+    div.className = 'toc-item toc-lv' + lv;
+    div.style.setProperty('--toc-ind', (lv - 1) * TOC_INDENT + 'px');
     div.draggable = !isMobileLayout();
     div.dataset.tocIdx = i;
-    div.innerHTML = `<span class="toc-drag">⠿</span><button class="toc-edit-btn" type="button" aria-label="編輯目錄名稱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button><span class="toc-label" contenteditable="false" spellcheck="false">${item.label.replace(/</g,'&lt;')}</span><button class="toc-del" onclick="tocDelete(${i})">×</button>`;
+    const canFold = foldOn && lv === 1 && tocHasKids(i);
+    if(foldOn){
+      if(lv === 1){ hideUntil = item.closed ? tocBlockEnd(i) : -1; if(item.closed && canFold) div.classList.add('toc-closed'); }
+      else if(i < hideUntil) div.classList.add('toc-hidden');
+    }
+    const maxLv = i ? Math.min(TOC_MAX_LEVEL, tocLevel(tocItems[i-1]) + 1) : 1;
+    div.innerHTML = `<span class="toc-drag">⠿</span><button class="toc-fold${canFold ? '' : ' none'}" type="button" title="摺疊／展開" aria-label="摺疊／展開">${TOC_CHEV_SVG}</button><button class="toc-edit-btn" type="button" aria-label="編輯目錄名稱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button><span class="toc-label" contenteditable="false" spellcheck="false">${item.label.replace(/</g,'&lt;')}</span><span class="toc-lv-btns"><button type="button" class="toc-lv-out" title="上一層" ${lv > 1 ? '' : 'disabled'}>←</button><button type="button" class="toc-lv-in" title="下一層" ${lv < maxLv ? '' : 'disabled'}>→</button></span><button class="toc-del" onclick="tocDelete(${i})">×</button>`;
     const labelEl = div.querySelector('.toc-label');
     const editBtn = div.querySelector('.toc-edit-btn');
-    labelEl.addEventListener('blur', () => finishTocLabelEdit(labelEl, item));
+    labelEl.addEventListener('blur', () => { finishTocLabelEdit(labelEl, item); div.classList.remove('toc-editing'); });
     labelEl.addEventListener('keydown', e => {
       if(e.key === 'Enter'){
         e.preventDefault();
         labelEl.blur();
       }
+      // 編輯名稱時：Tab 縮排、Shift＋Tab 取消縮排
+      if(e.key === 'Tab'){
+        e.preventDefault();
+        item.label = labelEl.textContent.trim() || item.label;
+        if(tocShiftLevel(i, e.shiftKey ? -1 : 1)){
+          labelEl.dataset.editing = '0';
+          renderToc();
+          const idx = tocItems.indexOf(item);
+          const again = document.querySelector(`#toc-list .toc-item[data-toc-idx="${idx}"]`);
+          if(again){ again.classList.add('toc-editing'); startTocLabelEdit(again.querySelector('.toc-label')); }
+        }
+      }
       e.stopPropagation();
     });
     div.addEventListener('click', e => {
       if(Date.now() < tocTouchSuppressClickUntil) return;
-      if(e.target.closest('.toc-edit-btn') || e.target.classList.contains('toc-del') || e.target.classList.contains('toc-drag')) return;
+      if(e.target.closest('.toc-edit-btn') || e.target.closest('.toc-fold') || e.target.closest('.toc-lv-btns') || e.target.classList.contains('toc-del') || e.target.classList.contains('toc-drag')) return;
       tocJump(item);
     });
     labelEl.addEventListener('click', e => {
@@ -5036,19 +5262,31 @@ function renderToc(){
     });
     editBtn.addEventListener('click', e => {
       e.stopPropagation();
+      div.classList.add('toc-editing');
       startTocLabelEdit(labelEl);
     });
-    div.addEventListener('dragstart', () => { tocDragIdx = i; setTimeout(()=>div.style.opacity='.4',0); });
-    div.addEventListener('dragover', e => { e.preventDefault(); div.style.borderTop='2px solid #5865f2'; });
-    div.addEventListener('dragleave', () => { div.style.borderTop=''; });
-    div.addEventListener('drop', e => {
-      e.preventDefault(); div.style.borderTop='';
-      if(tocDragIdx===null||tocDragIdx===i) return;
-      const [moved]=tocItems.splice(tocDragIdx,1);
-      tocItems.splice(i,0,moved);
-      tocDragIdx=null; renderToc();
+    if(canFold) div.querySelector('.toc-fold').addEventListener('click', e => { e.stopPropagation(); item.closed = !item.closed; renderToc(); });
+    div.querySelector('.toc-lv-out').addEventListener('click', e => { e.stopPropagation(); if(tocShiftLevel(i, -1)) renderToc(); });
+    div.querySelector('.toc-lv-in').addEventListener('click', e => { e.stopPropagation(); if(tocShiftLevel(i, 1)) renderToc(); });
+    const dropPosFor = e => { const r = div.getBoundingClientRect(); return tocSnapDropPos(tocDragIdx, e.clientY > r.top + r.height / 2 ? i + 1 : i); };
+    div.addEventListener('dragstart', () => {
+      tocDragIdx = i;
+      const end = tocBlockEnd(i);
+      setTimeout(()=>{ for(let k = i; k < end; k++){ const el = list.children[k]; if(el) el.style.opacity = '.4'; } }, 0);
     });
-    div.addEventListener('dragend', () => { div.style.opacity=''; tocDragIdx=null; });
+    div.addEventListener('dragover', e => { e.preventDefault(); if(tocDragIdx === null) return; showTocDropMark(dropPosFor(e)); });
+    div.addEventListener('dragleave', () => { div.classList.remove('toc-drop-before','toc-drop-after'); });
+    div.addEventListener('drop', e => {
+      e.preventDefault();
+      if(tocDragIdx === null) return;
+      const pos = dropPosFor(e);
+      const from = tocDragIdx;
+      tocDragIdx = null;
+      clearTocDropMarks();
+      tocMoveBlock(from, pos);
+      renderToc();
+    });
+    div.addEventListener('dragend', () => { [...list.children].forEach(el=>el.style.opacity=''); clearTocDropMarks(); tocDragIdx = null; });
     div.addEventListener('touchstart', e => {
       if(!isMobileLayout()) return;
       if(e.target.closest('.toc-edit-btn') || e.target.closest('.toc-del')) return;
@@ -5087,6 +5325,8 @@ function renderToc(){
   });
   syncTocInteractionMode();
   updateTocPanelWidth();
+  syncTocAllBtn();
+  syncTocMgr();
 }
 
 // 捲動到某個位置後再量一次並修正：畫面外的訊息高度是預估值，捲到附近才會變成實際高度
@@ -5260,28 +5500,44 @@ function tocAddManual(){
 
 function buildTocExport(){
   if(tocItems.length === 0) return {tocBtnHtml:'', tocPanelHtml:'', tocJs:'', items:[]};
-  const items = tocItems.map(item => {
+  tocFixLevels();
+  const foldOn = tocFoldOn();
+  const startClosed = foldOn && !tocCfg.open;
+  const items = tocItems.map((item, i) => {
     const anchor = item.msgEl && item.msgEl.dataset.idx ? 'msg-'+item.msgEl.dataset.idx : '';
-    return {label: item.label, anchor};
+    return {label: item.label, anchor, level: tocLevel(item), kids: tocHasKids(i)};
   });
-  const listHtml = items.map(it =>
-    `<div class="toc-item" onclick="tocGo('${it.anchor}')">${it.label.replace(/</g,'&lt;')}</div>`
-  ).join('\n');
+  // 有收合鍵時：每一列＝獨立的收合鍵＋可跳轉的文字；沒有時照舊，只加層級縮排
+  let hideRest = false;
+  const listHtml = items.map(it => {
+    const lv = it.level;
+    const itemHtml = `<div class="toc-item toc-lv${lv}" style="--toc-ind:${(lv-1)*TOC_INDENT}px" onclick="tocGo('${it.anchor}')"><span class="toc-label">${it.label.replace(/</g,'&lt;')}</span></div>`;
+    if(!foldOn) return itemHtml;
+    if(lv === 1) hideRest = startClosed && it.kids;
+    const canFold = lv === 1 && it.kids;
+    const cls = `toc-row toc-lv${lv}${lv === 1 && canFold && startClosed ? ' toc-closed' : ''}${lv > 1 && hideRest ? ' toc-hidden' : ''}`;
+    return `<div class="${cls}" data-lv="${lv}"><button class="toc-fold${canFold ? '' : ' none'}" type="button" onclick="_tocFold(this)" title="摺疊／展開" aria-label="摺疊／展開">${TOC_CHEV_SVG}</button>${itemHtml}</div>`;
+  }).join('\n');
+  const tocAllBtnHtml = foldOn ? `<button class="toc-mini-btn" id="toc-all-btn" onclick="_tocToggleAll()" title="${startClosed ? '全展開' : '全收合'}">${startClosed ? TOC_ICO_EXPAND : TOC_ICO_COLLAPSE}</button>` : '';
   const tocBtnHtml = `<button class="tbtn" onclick="tocToggle()" id="toc-open-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>目錄</button>`;
-  const tocPanelHtml = `<div id="toc-panel" onclick="tocBarClick(event)"><div id="toc-inner" onclick="event.stopPropagation()"><div id="toc-hdr"><span>目錄</span><div id="toc-actions"><button class="toc-mini-btn" id="toc-pin-btn" onclick="tocPinToggle()" title="釘選目錄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a2 2 0 000-4H8a2 2 0 000 4h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></button></div></div><div id="toc-list">${listHtml}</div></div></div>`;
+  const tocPanelHtml = `<div id="toc-panel" onclick="tocBarClick(event)"><div id="toc-inner" onclick="event.stopPropagation()"><div id="toc-hdr"><span>目錄</span><div id="toc-actions">${tocAllBtnHtml}<button class="toc-mini-btn" id="toc-pin-btn" onclick="tocPinToggle()" title="釘選目錄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V6h1a2 2 0 000-4H8a2 2 0 000 4h1v4.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V17z"/></svg></button></div></div><div id="toc-list">${listHtml}</div></div></div>`;
   const tocJs = `function _tocPanel(){return document.getElementById('toc-panel');}
 function _tocPinBtn(){return document.getElementById('toc-pin-btn');}
 function _tocOpenBtn(){return document.getElementById('toc-open-btn');}
 function _tocExpanded(){var p=_tocPanel();return !!(p&&p.classList.contains('toc-expanded'));}
 function _setTocExpanded(expanded){var p=_tocPanel(),b=_tocPinBtn(),ob=_tocOpenBtn();if(!p)return;p.classList.toggle('toc-expanded',!!expanded);var on=p.classList.contains('toc-expanded');if(b){b.style.opacity=on?'1':'.65';b.title=on?'取消釘選目錄':'釘選目錄';}if(ob){ob.style.opacity=on?'1':'';ob.style.background=on?'rgba(128,128,128,.28)':'';}}
-function _tocFitWidth(){var p=_tocPanel();if(!p)return;var list=p.querySelector('#toc-list');if(!list)return;var items=[].slice.call(list.querySelectorAll('.toc-item'));var minW=177,maxW=230;if(!items.length){p.style.setProperty('--toc-panel-w',maxW+'px');return;}var widest=0;items.forEach(function(item){var label=item.querySelector('.toc-label');var drag=item.querySelector('.toc-drag');var del=item.querySelector('.toc-del');var labelW=label?Math.ceil(label.scrollWidth||label.getBoundingClientRect().width||0):0;var dragW=drag?Math.ceil(drag.getBoundingClientRect().width||0):0;var delW=del?Math.ceil(del.getBoundingClientRect().width||0):0;widest=Math.max(widest,labelW+dragW+delW+34);});var desired=Math.max(minW,Math.min(maxW,widest));p.style.setProperty('--toc-panel-w',desired+'px');}
+function _tocFitWidth(){var p=_tocPanel();if(!p)return;var list=p.querySelector('#toc-list');if(!list)return;var items=[].slice.call(list.querySelectorAll('.toc-item'));var minW=177,maxW=230;if(!items.length){p.style.setProperty('--toc-panel-w',maxW+'px');return;}var widest=0;items.forEach(function(item){var label=item.querySelector('.toc-label');var drag=item.querySelector('.toc-drag');var del=item.querySelector('.toc-del');var labelW=label?Math.ceil(label.scrollWidth||label.getBoundingClientRect().width||0):0;var ind=parseFloat(getComputedStyle(item).getPropertyValue('--toc-ind'))||0;labelW+=ind+(item.closest('.toc-row')?10:0);var dragW=drag?Math.ceil(drag.getBoundingClientRect().width||0):0;var delW=del?Math.ceil(del.getBoundingClientRect().width||0):0;widest=Math.max(widest,labelW+dragW+delW+34);});var desired=Math.max(minW,Math.min(maxW,widest));p.style.setProperty('--toc-panel-w',desired+'px');}
 function _syncTocPin(){_setTocExpanded(_tocExpanded());}
 function tocGo(id){if(!id)return;var el=document.querySelector('[data-toc-anchor="'+id+'"]');if(!el)return;var topbar=document.getElementById('topbar');var topbarH=topbar?topbar.getBoundingClientRect().height:0;var extraGap=10;var targetTop=window.scrollY+el.getBoundingClientRect().top-topbarH-extraGap;window.scrollTo({top:Math.max(0,targetTop),behavior:'smooth'});}
 function tocOpen(){_setTocExpanded(true);}
-function tocMaybeClose(force){if(force)_setTocExpanded(false);else _syncTocPin();}
 function tocToggle(keepMenu){_setTocExpanded(!_tocExpanded());if(!keepMenu)vwMenuClose();}
 function tocPinToggle(){tocToggle();}
 function tocBarClick(event){if(event.target!==event.currentTarget)return;if(!_tocExpanded())tocOpen();}
+var _TOC_ICO_EXPAND='${TOC_ICO_EXPAND}',_TOC_ICO_COLLAPSE='${TOC_ICO_COLLAPSE}';
+function _tocRows(){return [].slice.call(document.querySelectorAll('#toc-list .toc-row'));}
+function _tocSyncFold(){var rows=_tocRows(),hide=false,anyOpen=false;rows.forEach(function(r){var lv=+r.getAttribute('data-lv');if(lv===1){var can=!r.querySelector('.toc-fold.none');hide=can&&r.classList.contains('toc-closed');if(can&&!hide)anyOpen=true;}else r.classList.toggle('toc-hidden',hide);});var b=document.getElementById('toc-all-btn');if(b){b.innerHTML=anyOpen?_TOC_ICO_COLLAPSE:_TOC_ICO_EXPAND;b.title=anyOpen?'全收合':'全展開';}}
+function _tocFold(btn){var r=btn.closest('.toc-row');if(r)r.classList.toggle('toc-closed');_tocSyncFold();}
+function _tocToggleAll(){var rows=_tocRows(),anyOpen=rows.some(function(r){return r.getAttribute('data-lv')==='1'&&!r.querySelector('.toc-fold.none')&&!r.classList.contains('toc-closed');});rows.forEach(function(r){if(r.getAttribute('data-lv')==='1'&&!r.querySelector('.toc-fold.none'))r.classList.toggle('toc-closed',anyOpen);});_tocSyncFold();}
 window.addEventListener('load',_tocFitWidth);`;
   return {tocBtnHtml, tocPanelHtml, tocJs, items};
 }
@@ -5367,7 +5623,6 @@ async function parseCcfoliaJson(text, filename){
   const images = d.images || {};
   const title = String(d.title || filename.replace(/\.json$/i,'').replace(/[_-]?log$/i,'')).trim() || 'TRPG 團錄';
   const escText = t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const lum=h=>{const x=(h+'000000').replace(/^#/,'').slice(0,6);return 0.299*parseInt(x.slice(0,2),16)+0.587*parseInt(x.slice(2,4),16)+0.114*parseInt(x.slice(4,6),16);};
   const msgs = d.messages.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
   const iconCache = new Map();
   const chars=[],seen={},parsedMsgs=[],rowAvatars=[];let idx=0;
@@ -5381,6 +5636,8 @@ async function parseCcfoliaJson(text, filename){
     let textHtml = escText(m.text).replace(/\r\n?|\n/g,'<br>');
     const roll = m.extend?.roll?.result;
     if(roll) textHtml += (textHtml ? ' ' : '') + escText(roll); // 擲骰指令與結果接成同一行，中間一個半形空格
+    // 暗骰：JSON 有明確的 secret 欄位；沒有擲骰的訊息不加，交給讀入時的判斷
+    const secretAttr = m.extend?.roll ? ' data-secret="'+(m.extend.roll.secret ? '1' : '0')+'"' : '';
     const cleaned=stripLeadingInlineChannelMarker(textHtml,channel);
     channel=cleaned.channel||channel;
     if(channel.toLowerCase()==='other') continue;
@@ -5393,8 +5650,7 @@ async function parseCcfoliaJson(text, filename){
       av={type:'src', src:iconCache.get(m.iconImage)};
     }
     if(name) rowAvatars.push({idx,name,color,av});
-    const tc=lum(color)>160?'#1a1a1a':'#ffffff';
-    parsedMsgs.push('<div class="msg" data-idx="'+idx+'" data-name="'+escAttr(name)+'" data-color="'+color+'" data-channel="'+escAttr(channel)+'"><div class="av-wrap"><div class="av" style="background:'+color+';color:'+tc+'">'+escAttr(name[0]||'?')+'</div></div><div class="body"><div class="hdr"><span class="nm" style="color:'+color+'">'+escAttr(name)+'</span></div><div class="txt" contenteditable="true" spellcheck="false">'+pHtml+'</div></div></div>');
+    parsedMsgs.push(buildImportedMsgHtml({idx, name, color, channel, txtHtml:pHtml, attrs:secretAttr}));
     idx++;
   }
   if(!parsedMsgs.length) throw new Error('JSON 裡沒有可匯入的訊息');
@@ -5422,7 +5678,7 @@ function parseEditorFormat(doc,msgs,filename){
   const title=(doc.getElementById('page-title')||doc.querySelector('h1'))?.textContent?.trim()||filename.replace(/\.html?$/i,'');
   const chars=[],seen={};
   msgs.forEach(m=>{const name=m.dataset.name||'',color=m.dataset.color||'#888888';if(!seen[name]){seen[name]=1;chars.push({name,color});}});
-  const msgsHtml=[...msgs].map(m=>{const c=m.cloneNode(true);c.querySelector('.msg-actions')?.remove();c.querySelector('.av-btn')?.remove();return c.outerHTML;}).join('\n');
+  const msgsHtml=[...msgs].map(m=>{const c=m.cloneNode(true);c.querySelector('.msg-actions')?.remove();c.querySelector('.av-btn')?.remove();c.querySelector('.sd-toggle')?.remove();return c.outerHTML;}).join('\n');
   return{title,chars,msgsHtml,msgCount:msgs.length};
 }
 function stripLeadingInlineChannelMarker(html, fallbackChannel=''){
@@ -5454,9 +5710,7 @@ function parseCcfoliaFormat(doc,pMsgs,filename){
     const textHtml=cleaned.html;
     const pHtml=convertBrToParagraphs(textHtml);if(!pHtml)return;
     if(name&&!seen[name]){seen[name]=1;chars.push({name,color});}
-    const lum=h=>{const x=(h+'000000').replace(/^#/,'').slice(0,6);return 0.299*parseInt(x.slice(0,2),16)+0.587*parseInt(x.slice(2,4),16)+0.114*parseInt(x.slice(4,6),16);};
-    const tc=lum(color)>160?'#1a1a1a':'#ffffff';
-    parsedMsgs.push('<div class="msg" data-idx="'+idx+'" data-name="'+escAttr(name)+'" data-color="'+color+'" data-channel="'+escAttr(channel)+'"><div class="av-wrap"><div class="av" style="background:'+color+';color:'+tc+'">'+escAttr(name[0]||'?')+'</div></div><div class="body"><div class="hdr"><span class="nm" style="color:'+color+'">'+escAttr(name)+'</span></div><div class="txt" contenteditable="true" spellcheck="false">'+pHtml+'</div></div></div>');
+    parsedMsgs.push(buildImportedMsgHtml({idx, name, color, channel, txtHtml:pHtml}));
     idx++;
   });
   return{title,chars,msgsHtml:parsedMsgs.join('\n'),msgCount:parsedMsgs.length};
@@ -5525,7 +5779,6 @@ function parseCcfoliaArticleFormat(doc,articles,filename){
   const title=rawTitle.replace(/\s*[\[［][^\]］]*[\]］]\s*$/,'').trim()||rawTitle||filename.replace(/\.html?$/i,'');
   const avatarClassMap=collectViewAvatarClassMap(doc);
   const chars=[],seen={},parsedMsgs=[],rowAvatars=[];let idx=0;
-  const lum=h=>{const x=(h+'000000').replace(/^#/,'').slice(0,6);return 0.299*parseInt(x.slice(0,2),16)+0.587*parseInt(x.slice(2,4),16)+0.114*parseInt(x.slice(4,6),16);};
   articles.forEach(art=>{
     const channelKey=(art.dataset.channel||'').trim();
     const channelLabel=(art.querySelector('.channel-name')?.textContent||'').trim();
@@ -5550,8 +5803,7 @@ function parseCcfoliaArticleFormat(doc,articles,filename){
     let av={type:'default'};
     if(avEl){for(const cls of avEl.classList){if(avatarClassMap[cls]){av={type:'src',src:avatarClassMap[cls]};break;}}}
     if(name)rowAvatars.push({idx,name,color,av});
-    const tc=lum(color)>160?'#1a1a1a':'#ffffff';
-    parsedMsgs.push('<div class="msg" data-idx="'+idx+'" data-name="'+escAttr(name)+'" data-color="'+color+'" data-channel="'+escAttr(channel)+'"><div class="av-wrap"><div class="av" style="background:'+color+';color:'+tc+'">'+escAttr(name[0]||'?')+'</div></div><div class="body"><div class="hdr"><span class="nm" style="color:'+color+'">'+escAttr(name)+'</span></div><div class="txt" contenteditable="true" spellcheck="false">'+pHtml+'</div></div></div>');
+    parsedMsgs.push(buildImportedMsgHtml({idx, name, color, channel, txtHtml:pHtml}));
     idx++;
   });
   const meta=buildMetaFromViewAvatars(rowAvatars);
@@ -5581,12 +5833,14 @@ function parseViewFormat(doc,rows,filename){
     const _lightMatch = _nmStyle.match(/--nm-light:\s*(#[0-9a-fA-F]{3,8})/);
     const nameColorDark = normalizeHexColor(row.dataset.nameColorDark || nmEl.dataset.nameColorDark || (_darkMatch ? _darkMatch[1] : '') || color) || color;
     const nameColorLight = normalizeHexColor(row.dataset.nameColorLight || nmEl.dataset.nameColorLight || (_lightMatch ? _lightMatch[1] : '') || nameColorDark) || nameColorDark;
-    const txtHtml=txtEl.innerHTML;if(!txtHtml.trim())return;
+    const sdReal=txtEl.querySelector('.sd .sd-real');
+    const isSecret=!!sdReal;
+    const sdCustom=txtEl.querySelector('.sd .sd-chip-custom');
+    const coverHtml=sdCustom?'<div class="sd-cover" data-label="蓋住時顯示"><div class="sd-cover-in" contenteditable="true" spellcheck="false" data-ph="Secret dice 🎲">'+sdCustom.innerHTML+'</div></div>':'';
+    const txtHtml=(sdReal||txtEl).innerHTML;if(!txtHtml.trim())return;
     if(!seen[name]){seen[name]=1;chars.push({name,color,dark:nameColorDark,light:nameColorLight});}
     rowAvatars.push({idx, name, color, av:getViewRowAvatar(row, avatarClassMap)});
-    const lum=h=>{const x=(h+'000000').replace(/^#/,'').slice(0,6);return 0.299*parseInt(x.slice(0,2),16)+0.587*parseInt(x.slice(2,4),16)+0.114*parseInt(x.slice(4,6),16);};
-    const tc=lum(color)>160?'#1a1a1a':'#ffffff';
-    parsedMsgs.push('<div class="msg" data-idx="'+idx+'" data-name="'+escAttr(name)+'" data-color="'+color+'" data-channel="'+escAttr(channel)+'"><div class="av-wrap"><div class="av" style="background:'+color+';color:'+tc+'">'+escAttr(name[0]||'?')+'</div></div><div class="body"><div class="hdr"><span class="nm" style="color:'+color+'">'+escAttr(name)+'</span></div><div class="txt" contenteditable="true" spellcheck="false">'+txtHtml+'</div></div></div>');
+    parsedMsgs.push(buildImportedMsgHtml({idx, name, color, channel, txtHtml, attrs:isSecret?' data-secret="1"':'', coverHtml}));
     idx++;
   });
   const meta = buildMetaFromViewAvatars(rowAvatars);
@@ -5624,10 +5878,18 @@ function convertBrToParagraphs(html){
     return '<p>'+body+'</p>';
   }).join('<p><br></p>');
 }
+// 匯入用：組出一則編輯器訊息的 HTML（四種匯入格式共用）
+function buildImportedMsgHtml({idx, name, color, channel, txtHtml, attrs='', coverHtml=''}){
+  const x = (color+'000000').replace(/^#/,'').slice(0,6);
+  const lum = 0.299*parseInt(x.slice(0,2),16) + 0.587*parseInt(x.slice(2,4),16) + 0.114*parseInt(x.slice(4,6),16);
+  const tc = lum > 160 ? '#1a1a1a' : '#ffffff';
+  return '<div class="msg" data-idx="'+idx+'" data-name="'+escAttr(name)+'" data-color="'+color+'" data-channel="'+escAttr(channel)+'"'+attrs+'><div class="av-wrap"><div class="av" style="background:'+color+';color:'+tc+'">'+escAttr(name[0]||'?')+'</div></div><div class="body"><div class="hdr"><span class="nm" style="color:'+color+'">'+escAttr(name)+'</span></div>'+coverHtml+'<div class="txt" contenteditable="true" spellcheck="false">'+txtHtml+'</div></div></div>';
+}
 function escAttr(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function resetImportedEditorState(){
   CHARS.length = 0;
   tocItems.length = 0;
+  tocCfg = {...TOC_CFG_DEFAULT};
   Object.keys(charData).forEach(k=>delete charData[k]);
   Object.keys(txtColorMap).forEach(k=>delete txtColorMap[k]);
   Object.keys(charThemeColorMap).forEach(k=>delete charThemeColorMap[k]);
@@ -5686,10 +5948,61 @@ function applyImportedEditorMeta(meta){
     meta.tocItems.forEach(item=>{
       tocItems.push({
         label: item?.label || '段落',
-        idx: item?.idx ? String(item.idx) : ''
+        idx: item?.idx ? String(item.idx) : '',
+        level: tocLevel(item),
+        closed: !!item?.closed
       });
     });
   }
+  if(meta.tocCfg && typeof meta.tocCfg === 'object') tocCfg = {fold:!!meta.tocCfg.fold, open:meta.tocCfg.open !== false};
+}
+// ── 暗骰（秘密骰）：開頭是 s/S＋擲骰指令、且有擲骰結果（＞）的訊息 ──
+// 已有 data-secret 的訊息（JSON 的明確欄位、或手動切換過）不再重新判斷
+const SECRET_DICE_RE = /^[sS](?:\d*[dD]\d|[xX]\d|ccb?|cbr|res|choice|\d+[bBrRuU]\d)/i;
+function isSecretDiceText(text){
+  const t = String(text||'').trim();
+  return SECRET_DICE_RE.test(t) && t.includes('＞');
+}
+function autoMarkSecretDice(root){
+  root.querySelectorAll('.msg:not([data-secret])').forEach(msg=>{
+    if(isSecretDiceText(msg.querySelector('.txt')?.textContent)) msg.dataset.secret = '1';
+  });
+}
+// 暗骰「蓋住時顯示」區塊：內文上方，閱覽版蓋住時顯示的文字（空白＝Secret dice 🎲）
+function isSecretCoverEmpty(cover){ return !String(cover?.textContent||'').replace(/[\s\u00a0]+/g,''); }
+function syncSecretCoverEmpty(cover){
+  cover?.closest('.sd-cover')?.classList.toggle('is-empty', isSecretCoverEmpty(cover));
+}
+function ensureSecretCover(msg){
+  let box = msg.querySelector('.sd-cover');
+  if(!box){
+    const txt = msg.querySelector('.txt');
+    if(!txt) return null;
+    box = document.createElement('div');
+    box.className = 'sd-cover';
+    box.dataset.label = '蓋住時顯示';
+    box.innerHTML = '<div class="sd-cover-in" contenteditable="true" spellcheck="false" data-ph="Secret dice 🎲"><p><br></p></div>';
+    txt.before(box);
+    const cover = box.firstElementChild;
+    if(txt.style.color) cover.style.color = txt.style.color;
+  }
+  box.title = '留空時預設顯示：Secret dice 🎲';
+  const cover = box.querySelector('.sd-cover-in');
+  if(cover) cover.contentEditable = 'true';
+  if(cover && !cover._sdBound){
+    cover.addEventListener('input', ()=>syncSecretCoverEmpty(cover));
+    cover._sdBound = true;
+  }
+  syncSecretCoverEmpty(cover);
+  return box;
+}
+function toggleSecretDice(msg){
+  const on = msg.dataset.secret !== '1';
+  msg.dataset.secret = on ? '1' : '0';
+  if(on) ensureSecretCover(msg);
+  else { const box = msg.querySelector('.sd-cover'); if(box && isSecretCoverEmpty(box.querySelector('.sd-cover-in'))) box.remove(); }
+  const btn = msg.querySelector('.sd-toggle');
+  if(btn) btn.title = on ? '取消暗骰' : '標記為暗骰';
 }
 function enterEditor(data){
   document.getElementById('page-upload').style.display='none';
@@ -5720,6 +6033,7 @@ function enterEditor(data){
     });
   }
   applyImportedEditorMeta(data.meta);
+  autoMarkSecretDice(wrap);
   wrap.querySelectorAll('.msg').forEach(attachMsgHandlers);
   wrap.querySelectorAll('.msg-divider').forEach(attachDividerHandlers);
   wrap.querySelectorAll('.msg-cg').forEach(attachCGHandlers);
@@ -5732,7 +6046,7 @@ function enterEditor(data){
   if(tocItems.length){
     tocItems = tocItems.map(item=>{
       const msgEl = item.idx ? document.querySelector(`.msg[data-idx="${CSS.escape(String(item.idx))}"], .msg-divider[data-idx="${CSS.escape(String(item.idx))}"], .msg-cg[data-idx="${CSS.escape(String(item.idx))}"]`) : null;
-      return {label:item.label || '段落', msgEl:msgEl || null};
+      return {label:item.label || '段落', msgEl:msgEl || null, level:tocLevel(item), closed:!!item.closed};
     }).filter(item=>item.msgEl || (item.label||'').trim());
   }
   renderToc();
@@ -5801,23 +6115,44 @@ function placeFindPanel(left, top){
   panel.style.top = top + 'px';
   return {left, top};
 }
-(function initFindPanelDrag(){
-  const head = document.getElementById('find-head');
+// ── 共用：按住拖曳（浮動視窗的標題列、縮放把手、尋找泡泡）──
+// 拖曳中由 window 接收移動與放開，避免指標離開元素或捕捉被中斷
+// opts.target：要量位置的元素（預設是 handle）；onMove(x, y, e, drag) 收到「元素左上角應該在的位置」
+function attachPointerDrag(handle, opts){
   let drag = null;
-  head.addEventListener('pointerdown', e=>{
-    if(e.target.closest('button')) return;
-    const r = document.getElementById('find-panel').getBoundingClientRect();
-    drag = {id:e.pointerId, dx:e.clientX - r.left, dy:e.clientY - r.top};
-    if(typeof bringFloatPanelToFront === 'function') bringFloatPanelToFront(document.getElementById('find-panel'));
+  handle.addEventListener('pointerdown', e=>{
+    if(opts.canStart && !opts.canStart(e)) return;
+    const r = (opts.target || handle).getBoundingClientRect();
+    drag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, dx:e.clientX - r.left, dy:e.clientY - r.top, moved:false};
+    opts.onStart?.(e, drag);
     e.preventDefault();
   });
   window.addEventListener('pointermove', e=>{
     if(!drag || e.pointerId !== drag.id) return;
-    _findPanelPos = placeFindPanel(e.clientX - drag.dx, e.clientY - drag.dy);
+    if(!drag.moved){
+      if(Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < (opts.threshold || 0)) return;
+      drag.moved = true;
+      opts.onFirstMove?.(e, drag);
+    }
+    opts.onMove(e.clientX - drag.dx, e.clientY - drag.dy, e, drag);
   });
-  const end = e=>{ if(drag && e.pointerId === drag.id) drag = null; };
+  const end = e=>{
+    if(!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    opts.onEnd?.(e, d);
+  };
   window.addEventListener('pointerup', end);
   window.addEventListener('pointercancel', end);
+}
+(function initFindPanelDrag(){
+  const panel = document.getElementById('find-panel');
+  attachPointerDrag(document.getElementById('find-head'), {
+    target: panel,
+    canStart: e=>!e.target.closest('button'),
+    onStart: ()=>{ if(typeof bringFloatPanelToFront === 'function') bringFloatPanelToFront(panel); },
+    onMove: (x, y)=>{ _findPanelPos = placeFindPanel(x, y); }
+  });
   window.addEventListener('resize', ()=>{
     if(!isFindPanelOpen()) return;
     const r = document.getElementById('find-panel').getBoundingClientRect();
@@ -5878,35 +6213,24 @@ document.querySelectorAll('.float-panel').forEach(panel=>{
   const id = panel.id;
   const head = panel.querySelector('.float-head');
   const grip = panel.querySelector('.float-resize');
-  let drag = null, size = null;
+  const state = ()=>(_floatPanelState[id] = _floatPanelState[id] || {});
   panel.addEventListener('pointerdown', ()=>bringFloatPanelToFront(panel), true);
-  head.addEventListener('pointerdown', e=>{
-    if(e.target.closest('button') || isMobileLayout()) return;
-    const r = panel.getBoundingClientRect();
-    drag = {id:e.pointerId, dx:e.clientX - r.left, dy:e.clientY - r.top};
-    e.preventDefault();
+  attachPointerDrag(head, {
+    target: panel,
+    canStart: e=>!e.target.closest('button') && !isMobileLayout(),
+    onMove: (x, y)=>{ state().pos = placeFloatPanel(panel, x, y); }
   });
-  grip.addEventListener('pointerdown', e=>{
-    if(isMobileLayout()) return;
-    size = {id:e.pointerId, y:e.clientY, h:panel.getBoundingClientRect().height};
-    e.preventDefault();
-  });
-  window.addEventListener('pointermove', e=>{
-    if(drag && e.pointerId === drag.id){
-      (_floatPanelState[id] = _floatPanelState[id] || {}).pos = placeFloatPanel(panel, e.clientX - drag.dx, e.clientY - drag.dy);
-    }else if(size && e.pointerId === size.id){
+  // 拖曳下方把手調整高度
+  attachPointerDrag(grip, {
+    canStart: ()=>!isMobileLayout(),
+    onStart: (e, d)=>{ d.h = panel.getBoundingClientRect().height; },
+    onMove: (x, y, e, d)=>{
       const top = panel.getBoundingClientRect().top;
-      const h = Math.round(Math.min(Math.max(160, size.h + e.clientY - size.y), window.innerHeight - top - 8));
+      const h = Math.round(Math.min(Math.max(160, d.h + e.clientY - d.sy), window.innerHeight - top - 8));
       panel.style.height = h + 'px';
-      (_floatPanelState[id] = _floatPanelState[id] || {}).height = h;
+      state().height = h;
     }
   });
-  const end = e=>{
-    if(drag && e.pointerId === drag.id) drag = null;
-    if(size && e.pointerId === size.id) size = null;
-  };
-  window.addEventListener('pointerup', end);
-  window.addEventListener('pointercancel', end);
   window.addEventListener('resize', ()=>{
     if(panel.style.display !== 'flex') return;
     syncFloatBackdrop();
@@ -6086,47 +6410,36 @@ function placeFindBubble(left, top){
   const bubble = document.getElementById('find-bubble');
   const handle = document.getElementById('find-bubble-main');
   const zone = document.getElementById('find-close-zone');
-  let drag = null;
   let suppressClick = false;
   const inZone = (x, y)=>{
     const r = zone.getBoundingClientRect();
     const cx = r.left + r.width/2, cy = r.top + r.height/2;
     return Math.hypot(x - cx, y - cy) < 64;
   };
-  handle.addEventListener('pointerdown', e=>{
-    const r = bubble.getBoundingClientRect();
-    drag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, dx:e.clientX - r.left, dy:e.clientY - r.top, moved:false};
-    suppressClick = false;
-    bubble.classList.remove('snapping');
-    e.preventDefault();
+  attachPointerDrag(handle, {
+    target: bubble,
+    threshold: 8, // 移動超過 8px 才算拖曳，否則當作點擊
+    onStart: ()=>{ suppressClick = false; bubble.classList.remove('snapping'); },
+    onFirstMove: ()=>{ bubble.classList.add('dragging'); zone.classList.add('show'); },
+    onMove: (x, y, e)=>{
+      placeFindBubble(x, y);
+      zone.classList.toggle('hot', inZone(e.clientX, e.clientY));
+      e.preventDefault();
+    },
+    onEnd: (e, d)=>{
+      bubble.classList.remove('dragging');
+      const close = d.moved && e.type === 'pointerup' && inZone(e.clientX, e.clientY);
+      zone.classList.remove('show','hot');
+      if(!d.moved) return; // 單純點擊交給 click 事件處理（見下方）
+      suppressClick = true;
+      if(close){ closeFindPanel(); _findBubblePos = null; return; }
+      // 放開後貼齊最近的左右邊緣
+      const r = bubble.getBoundingClientRect();
+      const toLeft = r.left + r.width/2 < window.innerWidth / 2;
+      bubble.classList.add('snapping');
+      _findBubblePos = placeFindBubble(toLeft ? 0 : window.innerWidth, r.top);
+    }
   });
-  // 拖曳中改由 window 接收移動與放開，避免指標離開按鈕或捕捉被中斷
-  window.addEventListener('pointermove', e=>{
-    if(!drag || e.pointerId !== drag.id) return;
-    if(!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8) return;
-    if(!drag.moved){ drag.moved = true; bubble.classList.add('dragging'); zone.classList.add('show'); }
-    placeFindBubble(e.clientX - drag.dx, e.clientY - drag.dy);
-    zone.classList.toggle('hot', inZone(e.clientX, e.clientY));
-    e.preventDefault();
-  });
-  const end = e=>{
-    if(!drag || e.pointerId !== drag.id) return;
-    const wasDrag = drag.moved;
-    drag = null;
-    bubble.classList.remove('dragging');
-    const close = wasDrag && e.type === 'pointerup' && inZone(e.clientX, e.clientY);
-    zone.classList.remove('show','hot');
-    if(!wasDrag) return; // 單純點擊交給 click 事件處理（見下方）
-    suppressClick = true;
-    if(close){ closeFindPanel(); _findBubblePos = null; return; }
-    // 放開後貼齊最近的左右邊緣
-    const r = bubble.getBoundingClientRect();
-    const toLeft = r.left + r.width/2 < window.innerWidth / 2;
-    bubble.classList.add('snapping');
-    _findBubblePos = placeFindBubble(toLeft ? 0 : window.innerWidth, r.top);
-  };
-  window.addEventListener('pointerup', end);
-  window.addEventListener('pointercancel', end);
   // 用 click 展開：觸控點擊的 click 會落在按鈕本身，不會穿透到展開後的面板而誤觸面板上的按鈕
   handle.addEventListener('click', e=>{
     e.preventDefault();
@@ -6470,7 +6783,7 @@ function isAutosaveRelevantMutation(m){
   if(m.type === 'childList' || m.type === 'characterData') return true;
   // 屬性變動：data-*、圖片來源、內文裡的格式才算；hover 高亮、頭貼尺寸等暫時樣式不算
   if(m.attributeName && (m.attributeName.startsWith('data-') || m.attributeName === 'src')) return true;
-  return !!(t && t.nodeType === 1 && t.closest && t.closest('.txt') && !t.classList.contains('txt'));
+  return !!(t && t.nodeType === 1 && t.closest && t.closest('.txt,.sd-cover-in') && !t.classList.contains('txt') && !t.classList.contains('sd-cover-in'));
 }
 function startAutosaveObserver(){
   const wrap = document.getElementById('wrap');
